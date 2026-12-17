@@ -228,10 +228,14 @@
 
   /* ==== polish pass: gradient title, glowing accents, livelier cards ==== */
   .start-menu { background:
-    radial-gradient(ellipse at 50% 26%, rgba(95,224,190,.12), transparent 55%),
-    radial-gradient(ellipse at center, rgba(13,21,32,.55), rgba(8,13,21,.94)); }
-  .menu-card h1, .skin-head h2 { background: linear-gradient(115deg, #7ee7c2 20%, #ffd37a 75%);
-    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    radial-gradient(ellipse at 50% 0%, rgba(255,236,180,.16), transparent 50%),
+    radial-gradient(ellipse at 50% 32%, rgba(95,224,190,.12), transparent 55%),
+    radial-gradient(ellipse at center, rgba(22,34,48,.5), rgba(12,18,28,.84)); }
+  .menu-card h1, .skin-head h2 { text-shadow: 0 0 18px rgba(95,224,190,.3); }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .menu-card h1, .skin-head h2 { background: linear-gradient(115deg, #7ee7c2 20%, #ffd37a 75%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  }
   .menu-card h1 { letter-spacing: .5px; filter: drop-shadow(0 3px 12px rgba(95,224,190,.25)); }
   .skin-head h2, .settings-head h2 { text-shadow: 0 0 18px rgba(95,224,190,.3); }
   .menu-btn.primary { background: linear-gradient(135deg, #6fe6c4, #3fc9a4); }
@@ -289,6 +293,7 @@
         <option value="colosseum">🏛️ حلبة المدرج — الغروب</option>
         <option value="glacier">❄️ حلبة الجليد المتجمد</option>
         <option value="volcano">🌋 حلبة البركان</option>
+        <option value="roma">🏺 الحلبة الرومانية القديمة</option>
       </select>
       <label for="duelMinutes">مدة الجولة بالدقائق</label><input id="duelMinutes" type="number" min="1" max="30" value="5">
       <div class="duel-controls">اللاعب الأول: A / D للحركة، Z للقفز، Space للهجوم، S للدرع، Q لشحن الطاقة، E للخاصية.<br>اللاعب الثاني: ← / → للحركة، ↑ للقفز، Enter للهجوم، ↓ للدرع، O لشحن الطاقة، P للخاصية.</div>
@@ -2180,6 +2185,7 @@
   function drawArena() {
     if (duelArena === 'glacier') drawGlacierArena();
     else if (duelArena === 'volcano') drawVolcanoArena();
+    else if (duelArena === 'roma') drawRomaArena();
     else drawColosseumArena();
   }
   function glacierTorch(x, y, t, k) {
@@ -2360,6 +2366,141 @@
     ctx.strokeStyle = '#ffb870'; ctx.lineWidth = 2;
     for (const wx of [-TILE * 4 + 24, TILE * 3 + 24]) { ctx.beginPath(); ctx.ellipse(wx - cx, gy + 5, 34, 3, 0, 0, Math.PI * 2); ctx.stroke(); }
   }
+  // ---- "Roma" arena: the ancient Roman Colosseum at high noon, drawn pixel block by
+  // pixel block — travertine arcades, striped velarium sails, a roaring toga crowd,
+  // the purple imperial box, crimson banners and a raked golden sand floor. ----
+  function drawRomaArena() {
+    const W = width, gy = groundY, t = performance.now() / 1000, cx = cameraX, R = arenaRnd;
+    const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
+    // high-noon sky
+    let g = ctx.createLinearGradient(0, 0, 0, gy);
+    g.addColorStop(0, '#2a67ba'); g.addColorStop(.55, '#7babdf'); g.addColorStop(1, '#dcebf4');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, gy);
+    // pixel sun with a warm halo
+    const sx0 = W * .78 - cx * .03, sy0 = 92;
+    g = ctx.createRadialGradient(sx0, sy0, 8, sx0, sy0, 130); g.addColorStop(0, 'rgba(255,244,190,.75)'); g.addColorStop(1, 'rgba(255,244,190,0)');
+    ctx.fillStyle = g; ctx.fillRect(sx0 - 130, sy0 - 130, 260, 260);
+    px(sx0 - 22, sy0 - 22, 44, 44, '#ffec9e'); px(sx0 - 16, sy0 - 16, 32, 32, '#fff7c8');
+    // drifting pixel clouds
+    for (let i = 0; i < 7; i++) {
+      const cw = 46 + R(i) * 60,
+            x = (((R(i + 40) * (W + 300) - cx * .05 - t * (6 + R(i) * 6)) % (W + 300)) + W + 300) % (W + 300) - 150,
+            y = 26 + R(i + 9) * 110;
+      px(x, y, cw, 8, 'rgba(255,255,255,.92)'); px(x + 8, y - 6, cw * .55, 6, 'rgba(255,255,255,.92)');
+      px(x + 4, y + 8, cw * .7, 5, 'rgba(226,237,247,.92)');
+    }
+    // ======== the great wall: travertine arcades, brick rows and shields ========
+    const wallTop = gy - 300;
+    px(0, wallTop, W, gy - wallTop, '#cbb990');
+    for (let y = wallTop + 4; y < gy - 170; y += 10) {
+      const rowShade = ((y - wallTop) / 10 | 0) % 2 ? 'rgba(120,100,70,.22)' : 'rgba(255,250,230,.18)';
+      for (let x = -((cx * .3) % 16) - 16; x < W; x += 16) px(x + (((y - wallTop) / 10 | 0) % 2) * 8, y, 14, 2, rowShade);
+    }
+    const offW = cx * .3, AW = 96;
+    for (let k = Math.floor(offW / AW) - 1; k <= Math.ceil((offW + W) / AW) + 1; k++) {
+      const x = k * AW - offW;
+      for (let tier = 0; tier < 3; tier++) {
+        const ay = wallTop + 22 + tier * 44;
+        px(x + 26, ay + 10, 44, 30, '#241b10');           // stepped pixel arch opening
+        px(x + 30, ay + 6, 36, 6, '#241b10');
+        px(x + 34, ay + 2, 28, 6, '#241b10');
+        px(x + 22, ay + 6, 4, 34, '#b7a480'); px(x + 70, ay + 6, 4, 34, '#b7a480');
+        px(x + 45, ay - 2, 6, 6, '#d9cba6');              // keystone
+        if (tier < 2) px(x + 18, ay + 42, 60, 3, '#9a8562');
+        const rr = R(k * 13 + tier);
+        if (rr > .82) { px(x + 36, ay + 10, 22, 8, '#f2ede1'); px(x + 40, ay + 16, 14, 20, '#f2ede1'); }   // marble statue
+        else if (rr < .12) px(x + 42, ay + 14, 12, 24, '#6a4f8a');   // purple-clad spectator
+      }
+      if (R(k * 7 + 3) > .55) {
+        px(x + 74, wallTop + 8, 14, 14, '#b0452f'); px(x + 76, wallTop + 10, 10, 10, '#d9664a'); px(x + 79, wallTop + 13, 4, 4, '#f0d68a');
+      }
+    }
+    px(0, wallTop - 6, W, 6, '#e6dcbd'); px(0, wallTop - 8, W, 2, '#f4ecd2');
+    // ======== velarium: masts with striped canvas sails shading the stands ========
+    const offV = cx * .18, VS = 152;
+    for (let k = Math.floor(offV / VS) - 1; k <= Math.ceil((offV + W) / VS) + 1; k++) {
+      const x = k * VS - offV;
+      px(x - 2, wallTop - 92, 4, 86, '#7a5a34');
+      ctx.fillStyle = (k % 2) ? '#c8503c' : '#e8dcc0';
+      ctx.beginPath(); ctx.moveTo(x, wallTop - 86); ctx.lineTo(x + VS * .8, wallTop - 62); ctx.lineTo(x + VS * .8, wallTop - 2); ctx.lineTo(x, wallTop - 26); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(120,70,40,.35)'; ctx.lineWidth = 1; ctx.stroke();
+      for (let i = 0; i < 5; i++) px(x + 2 + i * 23, wallTop - 28 + (i % 2) * 3, 20, 4, (k % 2) ? '#b0402f' : '#d8ccb0');
+    }
+    // ======== the stands: a roaring crowd in togas ========
+    const off2 = cx * .5, bottom = gy - 36;
+    const tiers = [{ top: gy - 176, c: '#a8967a', tr: '#c2b190' }, { top: gy - 138, c: '#b3a184', tr: '#cbb998' }, { top: gy - 100, c: '#bda989', tr: '#d4c1a0' }];
+    const shirts = ['#c0392b', '#f1f0e8', '#e8c35a', '#f5f0e0', '#8e44ad', '#e67e22', '#f8f4ea', '#2e86c1'], skins = ['#f1c8a0', '#d9a066', '#a8714a', '#7a4a2d'];
+    tiers.forEach((T, ti) => {
+      px(0, T.top, W, bottom - T.top, T.c);
+      px(0, T.top, W, 4, T.tr);
+      for (let i = Math.floor(off2 / 18) - 1; i <= Math.ceil((off2 + W) / 18); i++) {
+        const rr = R(i * 7 + ti * 131); if (rr < .1) continue;
+        const x = i * 18 - off2 + 2, hop = Math.max(0, Math.sin(t * 5 + rr * 40)) * (rr > .55 ? 4 : 1.5), y = T.top - 15 - hop;
+        const body = shirts[Math.floor(rr * 997) % 8];
+        px(x, y + 7, 11, 10, body);
+        px(x + 2, y, 7, 7, skins[Math.floor(rr * 313) % 4]);
+        if (rr > .75 && hop > 2) { px(x - 2, y + 2, 2, 7, body); px(x + 11, y + 2, 2, 7, body); }
+        if (rr > .9) px(x + 4, y - 6, 3, 6, '#d9a93f');
+      }
+    });
+    // ======== the imperial box (pulvinar) under a purple canopy ========
+    const bx = W * .5 - cx * .65;
+    if (bx > -220 && bx < W + 220) {
+      px(bx, gy - 214, 96, 80, '#e2d6b8'); px(bx + 4, gy - 210, 88, 8, '#c9b892');
+      for (let i = 0; i < 4; i++) px(bx + 10 + i * 22, gy - 200, 8, 60, '#d9cba6');
+      px(bx + 8, gy - 148, 80, 14, '#241b10');
+      px(bx + 36, gy - 142, 22, 6, '#e8c35a');
+      px(bx - 6, gy - 226, 108, 14, '#6b3fa0'); px(bx - 6, gy - 212, 108, 3, '#e8c35a');
+      for (let i = 0; i < 9; i++) px(bx - 4 + i * 12, gy - 209, 6, 5, '#e8c35a');
+      px(bx + 6, gy - 248, 3, 24, '#8a6a2a'); px(bx + 84, gy - 248, 3, 24, '#8a6a2a');
+      px(bx + 1, gy - 256, 13, 9, '#d9a93f'); px(bx + 79, gy - 256, 13, 9, '#d9a93f');
+    }
+    // ======== marble barrier, banners and torches ========
+    px(0, gy - 36, W, 36, '#e8dfc8');
+    px(0, gy - 36, W, 4, '#f8f2e0'); px(0, gy - 14, W, 2, '#b7a480');
+    for (let x = -(cx % 48) - 48; x < W; x += 48) { px(x, gy - 32, 2, 32, '#c9bb98'); px(x + 24, gy - 30, 6, 6, '#d9cdae'); }
+    const off3 = cx * .85, Pd = 380;
+    for (let k = Math.floor(off3 / Pd) - 1; k <= Math.ceil((off3 + W) / Pd) + 1; k++) {
+      const x = k * Pd - off3 + 90;
+      px(x, gy - 250, 36, 214, '#efe7d2'); px(x + 3, gy - 250, 5, 214, '#fdf9ec'); px(x + 29, gy - 250, 6, 214, '#c9bb98');
+      px(x - 5, gy - 258, 46, 8, '#e2d6b8'); px(x - 5, gy - 250, 46, 3, '#b7a480');
+      for (let y = gy - 210; y < gy - 44; y += 40) px(x + 14, y, 8, 24, 'rgba(160,140,105,.35)');
+      const sw = Math.sin(t * 1.3 + k) * 3, bxx = x + 40, byy = gy - 244;
+      px(bxx - 2, byy - 4, 34, 4, '#e8c35a');
+      ctx.fillStyle = '#a02530';
+      ctx.beginPath(); ctx.moveTo(bxx, byy); ctx.lineTo(bxx + 30, byy); ctx.lineTo(bxx + 30 + sw, byy + 86); ctx.lineTo(bxx + 15 + sw, byy + 70); ctx.lineTo(bxx + sw, byy + 86); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#e8c35a'; ctx.lineWidth = 1.6; ctx.stroke();
+      px(bxx + 8, byy + 16, 14, 14, '#e8c35a'); px(bxx + 11, byy + 19, 8, 8, '#a02530'); px(bxx + 14, byy + 22, 3, 3, '#fff2c8');
+      arenaTorch(x + 16, gy - 130, t, k);
+    }
+    arenaGate(ARENA_MIN_X, 1, t); arenaGate(ARENA_MAX_X, -1, t);
+    // ======== the raked golden sand of the arena floor ========
+    const first = Math.floor(cx / TILE);
+    for (let c = first; c * TILE - cx < W; c++) {
+      const sx = c * TILE - cx;
+      px(sx, gy, TILE, 14, '#eecf8e'); px(sx, gy, TILE, 4, '#f7e0a8');
+      for (let i = 0; i < 3; i++) {
+        const rr = R(c * 17 + i + 2);
+        px(sx + Math.floor(rr * 40), gy + 5 + Math.floor(rr * 97) % 8, 3, 2, rr > .5 ? '#d9b372' : '#c79a5a');
+      }
+      for (let row = 0; gy + 14 + row * TILE < height; row++) {
+        const y = gy + 14 + row * TILE, v = Math.floor(R(c * 13 + row) * 10);
+        px(sx, y, TILE, TILE, 'rgb(' + (120 + v) + ',' + (104 + v) + ',' + (84 + v) + ')');
+        px(sx, y, TILE, 2, 'rgba(255,255,255,.08)'); px(sx, y, 2, TILE, 'rgba(0,0,0,.15)');
+        if (R(c * 29 + row + 5) > .8) px(sx + 12, y + 16, 22, 12, '#a08a6a');
+      }
+    }
+    // centre emblem: a golden laurel wreath drawn ring by ring
+    const ex = -cx;
+    if (ex > -200 && ex < W + 200) {
+      ctx.strokeStyle = '#c79a3f'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(ex, gy + 6, 130, 5, 0, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; px(ex + Math.cos(a) * 118 - 2, gy + 6 + Math.sin(a) * 4, 5, 3, '#d9b355'); }
+      px(ex - 3, gy, 6, 12, '#c79a3f');
+    }
+    ctx.strokeStyle = '#b0452f'; ctx.lineWidth = 2;
+    for (const wx of [-TILE * 4 + 24, TILE * 3 + 24]) { ctx.beginPath(); ctx.ellipse(wx - cx, gy + 6, 34, 3, 0, 0, Math.PI * 2); ctx.stroke(); }
+  }
   function drawColosseumArena() {
     const W = width, gy = groundY, t = performance.now() / 1000, cx = cameraX, R = arenaRnd;
     // dusk sky
@@ -2464,6 +2605,16 @@
       for (let i = 0; i < 34; i++) {
         const x = R(i) * width + Math.sin(t * .6 + i) * 26, y = groundY - ((t * (26 + R(i + 7) * 30) + R(i + 3) * groundY) % groundY);
         ctx.fillStyle = `rgba(255,${90 + Math.floor(R(i) * 90)},40,${.3 + .55 * R(i + 11)})`; ctx.fillRect(x, y, 2, 2);
+      }
+      return;
+    }
+    if (duelArena === 'roma') {      // golden sun dust drifting over the sand
+      for (let i = 0; i < 26; i++) {
+        const x = ((((R(i) * width + Math.sin(t * .5 + i) * 30 + t * (8 + R(i + 5) * 12)) % width) + width) % width);
+        const y = groundY - ((t * (14 + R(i + 7) * 20) + R(i + 3) * groundY) % groundY);
+        const big = R(i) > .75;
+        ctx.fillStyle = `rgba(255,222,${140 + Math.floor(R(i + 11) * 60)},${.25 + .45 * R(i + 11)})`;
+        ctx.fillRect(x, y, big ? 3 : 2, big ? 3 : 2);
       }
       return;
     }
@@ -2884,79 +3035,49 @@
   }
   // ---- "block" rig: the original brown square, same shape and axe, with its own animation ----
   let rigKind = 'hero';
-  function blockPose(key) {
-    const m = /^(walk|run)(\d)$/.exec(key), P = { bob: 0, tilt: 0, sx: 1, sy: 1, fB: [0, 0], fF: [0, 0], th: -58, look: 0, flow: [0, 0] };
-    if (m) {
-      const run = m[1] === 'run', p = (+m[2]) / 8, w = 2 * Math.PI * p, S = run ? 6.5 : 3.6, L = run ? 5.5 : 3.2;
-      P.fB = heroFoot(p, S, L); P.fF = heroFoot(p + .5, S, L);
-      P.bob = -(run ? 2.8 : 1.6) * Math.abs(Math.sin(w)); P.tilt = run ? 8 + 2.2 * Math.sin(w) : 2.8 * Math.sin(w);
-      P.sy = 1 - (run ? .05 : .03) * Math.cos(2 * w); P.sx = 1 + (run ? .05 : .03) * Math.cos(2 * w);
-      P.th = run ? -84 + 11 * Math.sin(w) : -58 + 10 * Math.sin(w + 1);
-      P.look = run ? 1.2 : .6; P.flow = [run ? -2.4 * Math.sin(w) : -.8 * Math.sin(w), 0];
+    function blockPose(key) {
+      const m = /^(walk|run)(\d)$/.exec(key), P = { bob: 0, tilt: 0, sx: 1, sy: 1, fB: [0, 0], fF: [0, 0], th: -58 };
+      if (m) {
+        const run = m[1] === 'run', p = (+m[2]) / 8, w = 2 * Math.PI * p, S = run ? 6 : 3.4, L = run ? 5 : 3;
+        P.fB = heroFoot(p, S, L); P.fF = heroFoot(p + .5, S, L);
+        P.bob = -(run ? 2.6 : 1.5) * Math.abs(Math.sin(w)); P.tilt = run ? 7 + 2 * Math.sin(w) : 2.4 * Math.sin(w);
+        P.sy = 1 - (run ? .04 : .025) * Math.cos(2 * w); P.sx = 1 + (run ? .04 : .025) * Math.cos(2 * w);
+        P.th = run ? -82 + 10 * Math.sin(w) : -58 + 9 * Math.sin(w + 1);
+        return P;
+      }
+      if (key === 'up')   return Object.assign(P, { tilt: -3, fB: [-3, 5], fF: [3, 6.5], th: -76 });
+      if (key === 'apex') return Object.assign(P, { fB: [-2, 6], fF: [2, 6], th: -45 });
+      if (key === 'fall') return Object.assign(P, { tilt: 3, fB: [-4, 1], fF: [4, 1.5], th: -34 });
+      if (key === 'land') return Object.assign(P, { fB: [-3, 0], fF: [3, 0], th: -66 });
       return P;
     }
-    if (key === 'up')   return Object.assign(P, { tilt: -4, fB: [-3.5, 5.5], fF: [3.5, 7], th: -80, look: -.5, flow: [0, 0] });
-    if (key === 'apex') return Object.assign(P, { fB: [-2.5, 6.5], fF: [2.5, 6.5], th: -46, look: 0 });
-    if (key === 'fall') return Object.assign(P, { tilt: 4, fB: [-4.5, 1], fF: [4.5, 1.5], th: -32, look: .8 });
-    if (key === 'land') return Object.assign(P, { bob: 2.5, sy: .92, sx: 1.08, fB: [-3.5, 0], fF: [3.5, 0], th: -68, look: .4 });
-    return P;
-  }
   function blockDraw(g, P, stage) {
-    const A = stage >= 0 ? HERO_ATK[stage] : null, th = A ? A.th : P.th, tilt = P.tilt + (A ? A.lean * 1.6 : 0);
-    g.save();
-    g.translate(32, 56 + P.bob); g.rotate(tilt * Math.PI / 180); g.scale(P.sx, P.sy); g.translate(-32, -56);
-    const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-    const leg = (cx, f) => {
-      const ax = cx + f[0], ay = 53 - f[1];
-      g.fillStyle = '#000'; g.beginPath(); g.moveTo(cx - 2.6, 41); g.lineTo(cx + 2.6, 41); g.lineTo(ax + 2.6, ay + .4); g.lineTo(ax - 2.6, ay + .4); g.fill();
-      rect(ax - 3.4, ay - 1.2, 6.8, 1.6, '#a26a31');
-      rect(ax - 3.2, ay, 6.4, 2.2, '#8d5524'); rect(ax - 3.2, ay + 2.2, 6.4, .8, '#6a3f17');
-    };
-    leg(26.5, P.fB); leg(37.5, P.fF);
-    rect(20.6, 8.6, 22.8, 34.8, '#000');
-    rect(21.8, 9.8, 20.4, 32.4, '#8d5524');
-    rect(21.8, 9.8, 3.2, 31.2, '#a26a31');
-    rect(21.8, 9.8, 20.4, 2.2, '#b0763a');
-    rect(21.8, 39, 20.4, 3.2, '#7b4a1d');
-    g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = .8;
-    g.beginPath(); g.moveTo(30, 13); g.quadraticCurveTo(28, 20, 30.5, 27); g.moveTo(35, 15); g.quadraticCurveTo(37, 24, 34.5, 34); g.stroke();
-    [[21.8, 9.8], [39.2, 9.8], [21.8, 39.2], [39.2, 39.2]].forEach(([bx, by]) => { rect(bx, by, 3, 3, '#4a4a52'); rect(bx + .7, by + .7, 1.4, 1.4, '#6d6d78'); });
-    // face: big eyes that look where the block moves, blinking on some strides
-    const blink = ((((P.fB[0] * 13 + P.fF[0] * 7) % 5) + 5) % 5) < .7;
-    const look = P.look || 0, eyY = 19.4;
-    if (blink) {
-      rect(25.8, eyY + 2, 5, 1, '#241407'); rect(34.2, eyY + 2, 5, 1, '#241407');
-    } else {
-      rect(25.8, eyY - .4, 5, 5.6, '#000'); rect(34.2, eyY - .4, 5, 5.6, '#000');
-      rect(26.6, eyY + .4, 3.4, 4, '#fff'); rect(35, eyY + .4, 3.4, 4, '#fff');
-      rect(27.6 + look, eyY + 1.6, 1.8, 2.4, '#241407'); rect(36 + look, eyY + 1.6, 1.8, 2.4, '#241407');
-      rect(27.9 + look, eyY + 1.9, .7, .8, '#fff'); rect(36.3 + look, eyY + 1.9, .7, .8, '#fff');
+      const A = stage >= 0 ? HERO_ATK[stage] : null, th = A ? A.th : P.th, tilt = P.tilt + (A ? A.lean * 1.6 : 0);
+      g.save();
+      g.translate(32, 56 + P.bob); g.rotate(tilt * Math.PI / 180); g.scale(P.sx, P.sy); g.translate(-32, -56);
+      const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+      const leg = (cx, f) => {
+        const ax = cx + f[0], ay = 53 - f[1];
+        g.fillStyle = '#000'; g.beginPath(); g.moveTo(cx - 2.6, 41); g.lineTo(cx + 2.6, 41); g.lineTo(ax + 2.6, ay + .4); g.lineTo(ax - 2.6, ay + .4); g.fill();
+        rect(ax - 3.2, ay, 6.4, 3, '#8d5524'); rect(ax - 3.2, ay + 2.2, 6.4, .8, '#6a3f17');
+      };
+      leg(26.5, P.fB); leg(37.5, P.fF);
+      rect(21, 9, 22, 34, '#000');                // outline
+      rect(22, 10, 20, 32, '#8d5524');            // body
+      rect(22, 10, 3, 31, '#a26a31'); rect(22, 38, 20, 4, '#7b4a1d');   // soft light / shade
+      rect(38.5, 16.5, 4.5, 5.5, '#000');         // the eye notch
+      // axe attached to the side of the body
+      const Pv = [42, 26], r = th * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), W = (u, v) => [Pv[0] + u * .85 * c - v * .9 * s, Pv[1] + u * .85 * s + v * .9 * c];
+      const path = (pts, col, lw, close) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (close) g.closePath(); if (lw) { g.lineWidth = lw; g.strokeStyle = col; g.lineCap = 'round'; g.stroke(); } else { g.fillStyle = col; g.fill(); } };
+      path([W(-2, 0), W(16, 0)], '#391e0b', 3.6); path([W(-2, 0), W(16, 0)], '#765339', 1.8);
+      const head = [[14, -3.2], [18.4, -3.2], [19, 2], [22.4, 7.4], [22, 12], [15.4, 11], [11.4, 6], [12.6, 1.6]].map(([u, v]) => W(u, v));
+      path(head, '#000', 0, true); g.lineWidth = 1.2; g.strokeStyle = '#000'; g.lineJoin = 'round'; path(head, '#000', 1.4, true);
+      path(head, '#424242', 0, true);
+      path([[15.2, -1.6], [18, -1.6], [18.4, 2.4], [14.4, 3.2]].map(([u, v]) => W(u, v)), '#616161', 0, true);
+      path([W(15.6, 10.2), W(21.4, 11), W(21.8, 8.2)], '#fafafa', 1.5);
+      g.restore();
+      return { hand: [Pv[0], Pv[1] + P.bob], r: 20 };
     }
-    rect(25.8, eyY - 2.2, 5, 1, '#241407'); rect(34.2, eyY - 2.2, 5, 1, '#241407');
-    g.strokeStyle = '#241407'; g.lineWidth = 1.1;
-    g.beginPath(); g.arc(32, 30.2, 2.6, .25, Math.PI - .25); g.stroke();
-    rect(23.2, 28.2, 2.2, 1.4, 'rgba(224,122,95,.55)'); rect(38.6, 28.2, 2.2, 1.4, 'rgba(224,122,95,.55)');
-    // sprout on top: stem + two leaves wiggling with the motion
-    const wig = P.flow ? P.flow[0] : 0;
-    g.strokeStyle = '#3f7a37'; g.lineWidth = 1.4;
-    g.beginPath(); g.moveTo(32, 9.8); g.quadraticCurveTo(32.4 + wig * .5, 7, 32 + wig, 5.2); g.stroke();
-    g.fillStyle = '#4f9a43';
-    g.beginPath(); g.ellipse(29.8 + wig * .8, 5, 2.8, 1.4, -.5, 0, 7); g.fill();
-    g.beginPath(); g.ellipse(34.2 + wig, 4.2, 2.6, 1.3, .5, 0, 7); g.fill();
-    // axe attached to the side of the body
-    const Pv = [42, 26], r = th * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), W = (u, v) => [Pv[0] + u * .85 * c - v * .9 * s, Pv[1] + u * .85 * s + v * .9 * c];
-    const path = (pts, col, lw, close) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (close) g.closePath(); if (lw) { g.lineWidth = lw; g.strokeStyle = col; g.lineCap = 'round'; g.stroke(); } else { g.fillStyle = col; g.fill(); } };
-    path([W(-2, 0), W(16, 0)], '#391e0b', 3.6); path([W(-2, 0), W(16, 0)], '#765339', 1.8);
-    for (let i = 0; i < 3; i++) path([W(2.4 + i * 2.4, -.9), W(2.6 + i * 2.4, .9)], '#4a3117', .9);
-    const head = [[14, -3.4], [18.6, -3.4], [19.2, 2], [22.6, 7.4], [22.2, 12], [15.6, 11], [11.6, 6], [12.8, 1.6]].map(([u, v]) => W(u, v));
-    path(head, '#000', 0, true); g.lineWidth = 1.2; g.strokeStyle = '#000'; g.lineJoin = 'round'; path(head, '#000', 1.4, true);
-    path(head, '#474751', 0, true);
-    path([[15.2, -1.8], [18.2, -1.8], [18.6, 2.4], [14.6, 3.2]].map(([u, v]) => W(u, v)), '#63636f', 0, true);
-    path([[19.4, 3], [22.2, 7.8], [22, 10.6], [18.6, 9]].map(([u, v]) => W(u, v)), '#8b8b98', 0, true);
-    path([W(15.8, 10.4), W(21.6, 11.2), W(22, 8.4)], '#fafafa', 1.5);
-    g.restore();
-    return { hand: [Pv[0], Pv[1] + P.bob], r: 20 };
-  }
   // ---- "skeleton" rig: a living skeleton — bone limbs, ribcage, skull with glowing eyes ----
   // It reuses the shared pose rig (heroPose) so walk / run / jump / land / strike play
   // exactly like the other characters, and swings its own weapon: a bone club.
