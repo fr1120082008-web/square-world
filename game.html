@@ -452,6 +452,124 @@
   let slashFxUntil = 0;
   const sparkFx = [];
 
+  // ===== Death & revive: every skin falls apart in its own way and rises again =====
+  const DEATH_MS = 1300;          // fall-over + dissolve time
+  const DEATH_PAUSE_MS = 300;     // short pause after the dissolve
+  const REVIVE_MS = 900;          // rise-up time
+  const deathFx = [];             // death / revive particles (world coordinates)
+  const DEATH_FX = {
+    original:   { type: 'cubes',  colors: ['#8d5524', '#a26a31', '#6a3f17'] },
+    hero:       { type: 'sparks', colors: ['#ff5a3c', '#ffd166', '#ffffff'] },
+    ninja:      { type: 'smoke',  colors: ['#9fb8c8', '#7d98a8', '#e8f4ff'] },
+    darkKnight: { type: 'flames', colors: ['#9a57db', '#5b2f93', '#b78cff'] },
+    skeleton:   { type: 'bones',  colors: ['#eae6d6', '#c9c4b0', '#ffffff'] },
+    wizard:     { type: 'arcane', colors: ['#6ff2c8', '#e8b84a', '#b78cff'] }
+  };
+  function spawnDeathFx(skinId, x, feetY, now) {
+    const cfg = DEATH_FX[skinId] || DEATH_FX.original;
+    for (let i = 0; i < 30; i++) {
+      const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, sp = 1 + Math.random() * 4;
+      deathFx.push({ type: cfg.type, color: cfg.colors[i % cfg.colors.length],
+        x: x + (Math.random() - .5) * 22, y: feetY - 10 - Math.random() * 70,
+        vx: Math.cos(a) * sp * (cfg.type === 'smoke' ? .35 : 1), vy: Math.sin(a) * sp,
+        size: 2 + Math.random() * 3, life: 700 + Math.random() * 600, born: now,
+        rot: Math.random() * 7, vr: (Math.random() - .5) * .3, bounced: 0, gy: feetY });
+    }
+  }
+  function spawnReviveFx(skinId, x, feetY, now) {
+    const cfg = DEATH_FX[skinId] || DEATH_FX.original;
+    for (let i = 0; i < 16; i++) {
+      const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 30;
+      deathFx.push({ type: 'revive', color: cfg.colors[i % cfg.colors.length],
+        x: x + Math.cos(a) * r, y: feetY - Math.random() * 8,
+        vx: Math.cos(a) * .35, vy: -(.8 + Math.random() * 1.6),
+        size: 1.6 + Math.random() * 2.4, life: 500 + Math.random() * 400, born: now,
+        rot: 0, vr: 0, bounced: 1, gy: feetY });
+    }
+  }
+  function updateDeathFx(dt, now) {
+    for (let i = deathFx.length - 1; i >= 0; i--) {
+      const s = deathFx[i];
+      s.life -= dt * 16.67;
+      if (s.life <= 0) { deathFx.splice(i, 1); continue; }
+      if (s.type === 'smoke' || s.type === 'flames' || s.type === 'revive' || s.type === 'arcane') {
+        s.x += s.vx * dt + Math.sin((now - s.born) / 200 + i) * .4;
+        s.y += s.vy * dt; s.vy *= (s.type === 'smoke' ? .995 : .99);
+      } else {
+        s.x += s.vx * dt; s.y += s.vy * dt; s.vy += .22 * dt; s.rot += s.vr * dt;
+        if (s.y > s.gy - 2 && s.vy > 0) {
+          if (!s.bounced && Math.abs(s.vy) > 1) { s.vy *= -.35; s.vx *= .6; s.bounced = 1; }
+          else { s.y = s.gy - 2; s.vy = 0; s.vx *= .8; }
+        }
+      }
+    }
+  }
+  function drawDeathFx(now) {
+    for (const s of deathFx) {
+      const sx = s.x - cameraX;
+      if (sx < -40 || sx > width + 40) continue;
+      const k = Math.max(0, Math.min(1, s.life / (s.type === 'revive' ? 600 : 800)));
+      ctx.save(); ctx.translate(sx, s.y);
+      if (s.type === 'cubes') {
+        ctx.rotate(s.rot); ctx.globalAlpha = k; ctx.fillStyle = s.color;
+        ctx.fillRect(-s.size, -s.size, s.size * 2, s.size * 2);
+        ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(-s.size, -s.size, s.size, s.size);
+      } else if (s.type === 'bones') {
+        ctx.rotate(s.rot); ctx.globalAlpha = k; ctx.fillStyle = s.color;
+        ctx.fillRect(-s.size * 1.6, -s.size * .5, s.size * 3.2, s.size);
+        ctx.beginPath(); ctx.arc(-s.size * 1.6, 0, s.size * .8, 0, 7); ctx.arc(s.size * 1.6, 0, s.size * .8, 0, 7); ctx.fill();
+      } else if (s.type === 'smoke') {
+        const r = s.size * (2.4 - k * 1.2);
+        ctx.globalAlpha = k * .5; ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+        ctx.globalAlpha = k * .8; ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(0, 0, r * .4, 0, 7); ctx.fill();
+      } else if (s.type === 'flames') {
+        ctx.globalAlpha = k * .85; ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.moveTo(0, -s.size * 2.2); ctx.quadraticCurveTo(s.size, -s.size * .6, 0, s.size);
+        ctx.quadraticCurveTo(-s.size, -s.size * .6, 0, -s.size * 2.2); ctx.fill();
+      } else {   // sparks / arcane / revive: twinkling dots, arcane ones are little stars
+        ctx.globalAlpha = k;
+        if (s.type === 'arcane' || s.type === 'revive') {
+          const r = s.size * (1.4 + .4 * Math.sin(now / 90 + s.size));
+          ctx.strokeStyle = s.color; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke();
+        } else {
+          ctx.fillStyle = s.color;
+          ctx.beginPath(); ctx.arc(0, 0, s.size, 0, 7); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.9)';
+          ctx.beginPath(); ctx.arc(0, 0, s.size * .4, 0, 7); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // Fall-over transform: the character tips backwards around the feet, then fades out.
+  function applyFallTransform(g, cx, feetY, facing, k) {
+    const e = Math.min(1, k / .42), ease = 1 - Math.pow(1 - e, 3);
+    g.translate(cx, feetY + k * 4);
+    g.rotate((facing === 'left' ? 1 : -1) * (Math.PI / 2) * ease);
+    g.translate(-cx, -feetY);
+    g.globalAlpha = k < .55 ? 1 : Math.max(0, 1 - (k - .55) / .45);
+  }
+  // Rise-up transform: the character floats back into place with a growing glow ring.
+  function applyRiseTransform(g, cx, feetY, k, skinId, now) {
+    const e = 1 - Math.pow(1 - k, 3);
+    g.translate(0, (1 - e) * 26);
+    g.globalAlpha = .15 + .85 * e;
+    const col = (DEATH_FX[skinId] || DEATH_FX.original).colors[0];
+    const [r, gg, b] = hexToRgb(col);
+    const rr = 12 + (1 - e) * 34, a = (1 - e) * .85;
+    g.strokeStyle = `rgba(${r},${gg},${b},${a})`; g.lineWidth = 2.5;
+    g.beginPath(); g.ellipse(cx, feetY, rr, rr * .28, 0, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = `rgba(${r},${gg},${b},${a * .5})`; g.lineWidth = 1.4;
+    g.beginPath(); g.ellipse(cx, feetY, rr * .55, rr * .16, 0, 0, Math.PI * 2); g.stroke();
+    const beam = g.createLinearGradient(0, feetY - 120, 0, feetY);
+    beam.addColorStop(0, `rgba(${r},${gg},${b},0)`); beam.addColorStop(1, `rgba(${r},${gg},${b},${.22 * a})`);
+    g.fillStyle = beam; g.fillRect(cx - 34, feetY - 120, 68, 120);
+  }
+
   // Add future gameplay actions here (e.g. attack); every action listed here
   // is automatically included in the key-binding settings panel.
   const controls = {
@@ -811,9 +929,11 @@
     const left = controls.left.keys.some(k => keysDown[k]);
     const right = controls.right.keys.some(k => keysDown[k]);
     const jump = controls.jump.keys.some(k => keysDown[k]);
-    attackHeld = controls.attack.keys.some(k => keysDown[k]);
+    // While dying: input is frozen and the revive happens after the fall-over animation.
+    if (player.deathAt && now - player.deathAt >= DEATH_MS + DEATH_PAUSE_MS) respawn(now);
+    attackHeld = controls.attack.keys.some(k => keysDown[k]) && !player.deathAt;
     if (attackHeld) performAttack(now);
-    player.vx = (right ? 1 : 0) - (left ? 1 : 0);
+    player.vx = player.deathAt ? 0 : (right ? 1 : 0) - (left ? 1 : 0);
     if (player.vx > 0) player.facing = 'right';
     else if (player.vx < 0) player.facing = 'left';
     // Speed: sprint multiplier, mud slows, ice makes the speed follow the keys slowly (sliding).
@@ -867,6 +987,7 @@
       s.x += s.vx * dt; s.y += s.vy * dt; s.vy += .06 * dt; s.life -= dt * 16.67;
       if (s.life <= 0) sparkFx.splice(i, 1);
     }
+    updateDeathFx(dt, now);
     updateHud();
   }
 
@@ -908,12 +1029,92 @@
     sky.addColorStop(0, pal.sky0); sky.addColorStop(.55, pal.sky1); sky.addColorStop(1, pal.sky2);
     ctx.fillStyle = sky; ctx.fillRect(0, 0, width, height);
 
+    const t = animTime / 1000;
+    // Stars only where the sky is dark enough (the inferno). They twinkle slowly.
+    const darkSky = blend.a === 0 || blend.b === 0;
+    if (darkSky) {
+      const wStar = (blend.a === 0 ? 1 - blend.t : 0) + (blend.b === 0 ? blend.t : 0);
+      for (let i = 0; i < 42; i++) {
+        const s = hash(i * 29 + 3);
+        const x = ((s % 1000) / 1000 * width * 1.4 - cameraX * .04) % width, y = (s >>> 7) % Math.floor(groundY * .55);
+        const tw = .3 + .7 * Math.abs(Math.sin(t * (.8 + (s % 10) / 9) + i));
+        ctx.fillStyle = `rgba(255,214,170,${tw * .8 * wStar})`;
+        ctx.fillRect(x, y, (s >>> 20) % 3 ? 2 : 3, (s >>> 20) % 3 ? 2 : 3);
+      }
+    }
+    // Drifting clouds: every zone has its own mood (ash in hell, mist in the swamp, …).
+    const cloudAlpha = { hell: .5, swamp: .55, grass: .9, desert: .5, snow: .8 }[BIOMES[blend.a].id] ?? .8;
+    const cloudCols = [pal.cloud, pal.cloud, pal.cloud];
+    wrapLayer(560, .05, o => {
+      const s = hash(Math.round((o + cameraX * .05) / 560) + 71);
+      const cy = groundY * (.14 + (s % 100) / 100 * .22), sc = .7 + (s >>> 6) % 60 / 100;
+      ctx.globalAlpha = cloudAlpha * .8;
+      ctx.fillStyle = cloudCols[0];
+      ctx.beginPath();
+      ctx.ellipse(o + 120, cy, 70 * sc, 20 * sc, 0, 0, Math.PI * 2);
+      ctx.ellipse(o + 180, cy - 10 * sc, 52 * sc, 17 * sc, 0, 0, Math.PI * 2);
+      ctx.ellipse(o + 70, cy - 6 * sc, 44 * sc, 14 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+    wrapLayer(760, .09, o => {
+      const s = hash(Math.round((o + cameraX * .09) / 760) + 137);
+      const cy = groundY * (.08 + (s % 100) / 100 * .18), sc = .55 + (s >>> 8) % 50 / 100;
+      ctx.globalAlpha = cloudAlpha * .55;
+      ctx.fillStyle = cloudCols[0];
+      ctx.beginPath();
+      ctx.ellipse(o + 90, cy, 58 * sc, 15 * sc, 0, 0, Math.PI * 2);
+      ctx.ellipse(o + 140, cy - 8 * sc, 40 * sc, 12 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+    // Birds cross the friendly skies.
+    if (blend.a === 2 || blend.b === 2 || blend.a === 3 || blend.b === 3) {
+      const wBird = (blend.a === 2 || blend.a === 3 ? 1 - blend.t : 0) + ((blend.b === 2 || blend.b === 3) && blend.b !== blend.a ? blend.t : 0);
+      if (wBird > .05) {
+        for (let i = 0; i < 4; i++) {
+          const s = hash(i * 43 + 9);
+          const bx = ((t * (26 + s % 18) + s * 700) % (width + 240)) - 120;
+          const by = groundY * (.18 + (s >>> 9) % 14 / 100) + Math.sin(t * 1.4 + i * 2) * 10;
+          const flap = Math.sin(t * 9 + i * 1.7) * 4;
+          ctx.strokeStyle = `rgba(40,50,66,${.5 * wBird})`; ctx.lineWidth = 2; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(bx - 7, by - flap); ctx.quadraticCurveTo(bx - 2, by + 2, bx, by);
+          ctx.quadraticCurveTo(bx + 2, by + 2, bx + 7, by - flap);
+          ctx.stroke(); ctx.lineCap = 'butt';
+        }
+      }
+    }
+    // Sun / moon with its glow, per-zone flavour.
     const sunX = width * .78, sunY = groundY * .22;
     const gc = hexToRgb(pal.glow);
     const glow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 115);
     glow.addColorStop(0, `rgba(${gc[0]},${gc[1]},${gc[2]},.72)`); glow.addColorStop(1, `rgba(${gc[0]},${gc[1]},${gc[2]},0)`);
     ctx.fillStyle = glow; ctx.fillRect(sunX - 125, sunY - 125, 250, 250);
-    circle(sunX, sunY, blend.a === 3 || blend.a === 4 ? 38 : 30, pal.sun);
+    const id = BIOMES[blend.a].id;
+    const sunR = blend.a === 3 || blend.a === 4 ? 38 : 30;
+    circle(sunX, sunY, sunR, pal.sun);
+    if (id === 'desert') {           // blazing desert sun with heat rays
+      ctx.strokeStyle = 'rgba(255,244,180,.5)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4 + t * .18;
+        ctx.beginPath(); ctx.moveTo(sunX + Math.cos(a) * (sunR + 8), sunY + Math.sin(a) * (sunR + 8));
+        ctx.lineTo(sunX + Math.cos(a) * (sunR + 16 + Math.sin(t * 3 + i) * 4), sunY + Math.sin(a) * (sunR + 16 + Math.sin(t * 3 + i) * 4)); ctx.stroke();
+      }
+    } else if (id === 'snow') {      // pale winter sun with a soft halo ring
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(sunX, sunY, sunR + 9, 0, Math.PI * 2); ctx.stroke();
+    } else if (id === 'hell') {      // dark ember sun with a burning crown
+      ctx.strokeStyle = 'rgba(255,110,30,.7)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 10; i++) {
+        const a = i * Math.PI / 5 + t * .3, fl = 6 + Math.sin(t * 7 + i * 2) * 4;
+        ctx.beginPath(); ctx.moveTo(sunX + Math.cos(a) * (sunR + 4), sunY + Math.sin(a) * (sunR + 4));
+        ctx.lineTo(sunX + Math.cos(a) * (sunR + 8 + fl), sunY + Math.sin(a) * (sunR + 8 + fl)); ctx.stroke();
+      }
+    } else if (id === 'swamp') {     // hazy sun behind mist
+      ctx.fillStyle = 'rgba(227,232,176,.3)';
+      ctx.beginPath(); ctx.arc(sunX, sunY, sunR + 12, 0, Math.PI * 2); ctx.fill();
+    }
   }
 
   function mountainLayer(period, parallax, peaks, color, shade, snow) {
@@ -928,51 +1129,117 @@
   }
   function drawMountains() {
     // Fixed world backdrops: tied to each biome, without parallax movement.
+    const t = animTime / 1000;
     for (let i = 0; i < BIOMES.length; i++) {
       const worldLeft = (WORLD_START_COL + i * ZONE_COLS) * TILE;
       const sx = worldLeft - cameraX;
       const biome = BIOMES[i];
-      if (sx > width + 600 || sx + ZONE_COLS * TILE < -600) continue;
+      if (sx > width + 700 || sx + ZONE_COLS * TILE < -700) continue;
       const base = sx + ZONE_COLS * TILE * .5;
       if (biome.id === 'snow') {
-        ctx.fillStyle = '#aebfd7';
+        // far ridge, then jagged peaks with shaded sides and thick snow caps
+        ctx.fillStyle = '#9db2cd';
+        for (let p = -2; p < 5; p++) {
+          const x = base + p * 300 + 90;
+          ctx.beginPath(); ctx.moveTo(x - 200, groundY); ctx.lineTo(x - 30, groundY - 150); ctx.lineTo(x + 140, groundY); ctx.fill();
+        }
         for (let p = -1; p < 4; p++) {
-          const x = base + p * 260;
-          ctx.beginPath(); ctx.moveTo(x - 150, groundY); ctx.lineTo(x - 10, groundY - 210); ctx.lineTo(x + 150, groundY); ctx.fill();
+          const x = base + p * 260, h = 200 + (hash(i * 91 + p) % 50);
+          ctx.beginPath(); ctx.moveTo(x - 150, groundY); ctx.lineTo(x - 10, groundY - h); ctx.lineTo(x + 150, groundY); ctx.fill();
+          ctx.fillStyle = '#8ca2c0';
+          ctx.beginPath(); ctx.moveTo(x - 10, groundY - h); ctx.lineTo(x + 150, groundY); ctx.lineTo(x + 60, groundY); ctx.fill();
+          ctx.fillStyle = '#f4f8ff';
+          ctx.beginPath(); ctx.moveTo(x - 10, groundY - h);
+          ctx.lineTo(x + 26, groundY - h * .62); ctx.lineTo(x + 8, groundY - h * .68); ctx.lineTo(x - 2, groundY - h * .58);
+          ctx.lineTo(x - 16, groundY - h * .7); ctx.lineTo(x - 46, groundY - h * .64); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#aebfd7';
         }
       } else if (biome.id === 'desert') {
-        ctx.fillStyle = '#b77f50';
+        // dune ridges with two pyramids and a hot haze band
+        ctx.fillStyle = '#a5794c';
         for (let p = -1; p < 4; p++) {
           const x = base + p * 300;
           ctx.beginPath(); ctx.moveTo(x - 170, groundY); ctx.quadraticCurveTo(x - 10, groundY - 150, x + 170, groundY); ctx.fill();
         }
+        for (const [px0, w0, h0] of [[-260, 150, 120], [180, 120, 92]]) {
+          const x = base + px0;
+          polygon([[x - w0, groundY], [x, groundY - h0], [x + w0, groundY]], '#c99a5e');
+          polygon([[x, groundY - h0], [x + w0, groundY], [x + w0 * .25, groundY]], '#a87c48');
+          polygon([[x - w0 * .16, groundY - h0 * .86], [x + w0 * .3, groundY - h0 * .86], [x + w0 * .3, groundY], [x - w0 * .16, groundY]], '#8a6440');
+        }
+        ctx.fillStyle = 'rgba(250,227,173,.35)';
+        ctx.fillRect(sx - 100, groundY - 40, ZONE_COLS * TILE + 200, 40);
       } else if (biome.id === 'swamp') {
-        ctx.fillStyle = '#526750';
-        for (let p = -1; p < 5; p++) {
-          const x = base + p * 220;
-          ctx.fillRect(x - 6, groundY - 150, 12, 150);
-          ctx.beginPath(); ctx.moveTo(x, groundY - 120); ctx.quadraticCurveTo(x - 45, groundY - 170, x - 85, groundY - 135); ctx.stroke();
-        }
-      } else if (biome.id === 'hell') {
-        ctx.fillStyle = '#3e2028';
-        for (let p = -1; p < 4; p++) {
-          const x = base + p * 280;
-          ctx.beginPath(); ctx.moveTo(x - 150, groundY); ctx.lineTo(x - 20, groundY - 220); ctx.lineTo(x + 150, groundY); ctx.fill();
-        }
-      } else {
-        ctx.fillStyle = '#6ea66f';
+        // mist layers with twisted tree and willow silhouettes
+        ctx.fillStyle = '#5d7259';
         for (let p = -1; p < 5; p++) {
           const x = base + p * 230;
-          ctx.beginPath(); ctx.ellipse(x, groundY, 150, 95, 0, Math.PI, 0); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(x, groundY + 4, 160, 70, 0, Math.PI, 0); ctx.fill();
+        }
+        ctx.fillStyle = '#44584a';
+        for (let p = -1; p < 6; p++) {
+          const x = base + p * 190 + 60;
+          ctx.fillRect(x - 4, groundY - 130, 8, 130);
+          ctx.strokeStyle = '#44584a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x, groundY - 100); ctx.quadraticCurveTo(x - 34, groundY - 148, x - 62, groundY - 132);
+          ctx.moveTo(x, groundY - 112); ctx.quadraticCurveTo(x + 30, groundY - 156, x + 58, groundY - 136);
+          ctx.moveTo(x - 2, groundY - 128); ctx.quadraticCurveTo(x - 6, groundY - 160, x + 10, groundY - 172);
+          ctx.stroke(); ctx.lineCap = 'butt';
+          for (let v = 0; v < 4; v++) {
+            const vx = x - 30 + v * 20;
+            ctx.strokeStyle = 'rgba(68,88,74,.8)'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(vx, groundY - 128 + (v % 2) * 14);
+            ctx.quadraticCurveTo(vx + Math.sin(t * .8 + v + p) * 5, groundY - 90, vx + Math.sin(t * .8 + v + p) * 8, groundY - 58 - v * 7);
+            ctx.stroke();
+          }
+        }
+        const mist = ctx.createLinearGradient(0, groundY - 90, 0, groundY);
+        mist.addColorStop(0, 'rgba(195,211,176,0)'); mist.addColorStop(1, 'rgba(195,211,176,.5)');
+        ctx.fillStyle = mist; ctx.fillRect(sx - 100, groundY - 90, ZONE_COLS * TILE + 200, 90);
+      } else if (biome.id === 'hell') {
+        // a smoking volcano with a glowing crater, lava streaks and obsidian ridges
+        const vx = base;
+        polygon([[vx - 300, groundY], [vx - 110, groundY - 230], [vx - 60, groundY - 224], [vx + 60, groundY - 224], [vx + 110, groundY - 230], [vx + 300, groundY]], '#31181f');
+        polygon([[vx - 110, groundY - 230], [vx - 60, groundY - 224], [vx + 60, groundY - 224], [vx + 110, groundY - 230], [vx + 70, groundY - 210], [vx - 70, groundY - 210]], '#43212b');
+        const cg = ctx.createRadialGradient(vx, groundY - 222, 6, vx, groundY - 222, 120);
+        cg.addColorStop(0, `rgba(255,120,30,${.55 + .12 * Math.sin(t * 2.2)})`); cg.addColorStop(1, 'rgba(255,80,20,0)');
+        ctx.fillStyle = cg; ctx.fillRect(vx - 130, groundY - 350, 260, 260);
+        ctx.fillStyle = '#ff9a3c'; ctx.fillRect(vx - 54, groundY - 226, 108, 5);
+        ctx.strokeStyle = 'rgba(255,110,30,.8)'; ctx.lineWidth = 3;
+        for (const s of [-1, 1]) {
+          ctx.beginPath(); ctx.moveTo(vx + s * 34, groundY - 216);
+          ctx.quadraticCurveTo(vx + s * 100, groundY - 140, vx + s * 180, groundY - 40); ctx.stroke();
+        }
+        ctx.fillStyle = '#2a1219';
+        for (let p = -2; p < 5; p++) {
+          const x = base + (p < 0 ? -520 : 520) + Math.abs(p) * 190;
+          ctx.beginPath(); ctx.moveTo(x - 110, groundY); ctx.lineTo(x, groundY - 130 - (hash(i * 61 + p) % 50)); ctx.lineTo(x + 110, groundY); ctx.fill();
+        }
+      } else {
+        // rolling hills with a distant forest silhouette
+        ctx.fillStyle = '#7fae87';
+        for (let p = -1; p < 5; p++) {
+          const x = base + p * 250;
+          ctx.beginPath(); ctx.ellipse(x, groundY + 6, 190, 105, 0, Math.PI, 0); ctx.fill();
+        }
+        ctx.fillStyle = '#6b9d78';
+        for (let p = -1; p < 7; p++) {
+          const x = base + p * 165 + 80, s = hash(i * 77 + p);
+          const th = 26 + s % 22;
+          ctx.fillRect(x - 2, groundY - th - 16, 4, 22);
+          ctx.beginPath(); ctx.arc(x, groundY - th - 20, 11 + s % 6, 0, Math.PI * 2); ctx.fill();
         }
       }
     }
   }
   function drawHills() {
+    const t = animTime / 1000;
     for (let i = 0; i < BIOMES.length; i++) {
       const worldLeft = (WORLD_START_COL + i * ZONE_COLS) * TILE;
       const sx = worldLeft - cameraX;
       if (sx > width + 500 || sx + ZONE_COLS * TILE < -500) continue;
+      const id = BIOMES[i].id;
       ctx.fillStyle = BIOMES[i].pal.hillFar;
       for (let p = 0; p < 6; p++) {
         const x = sx + p * 170;
@@ -980,22 +1247,83 @@
       }
       ctx.fillStyle = BIOMES[i].pal.hillNear;
       for (let p = 0; p < 7; p++) {
-        const x = sx + 55 + p * 130;
-        ctx.beginPath(); ctx.ellipse(x, groundY + 8, 82, 42, 0, Math.PI, 0); ctx.fill();
+        const x = sx + 55 + p * 130, s = hash(i * 211 + p);
+        const hw = 74 + s % 18, hh = 38 + (s >>> 5) % 10;
+        ctx.beginPath(); ctx.ellipse(x, groundY + 8, hw, hh, 0, Math.PI, 0); ctx.fill();
+        // per-zone crest detailing on the near hills
+        if (id === 'grass') {           // tiny pines and bushes on the crests
+          ctx.fillStyle = '#3f8a4f';
+          ctx.beginPath(); ctx.moveTo(x - hw * .5, groundY - hh * .55); ctx.lineTo(x - hw * .38, groundY - hh * .55 - 16 - s % 8); ctx.lineTo(x - hw * .26, groundY - hh * .55); ctx.fill();
+          ctx.beginPath(); ctx.arc(x + hw * .34, groundY - hh * .5, 6 + (s >>> 8) % 4, 0, Math.PI * 2); ctx.fill();
+        } else if (id === 'desert') {   // sun-baked dune crest lines
+          ctx.strokeStyle = 'rgba(255,232,180,.5)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.ellipse(x, groundY + 8, hw * .72, hh * .72, 0, Math.PI * 1.18, Math.PI * 1.82); ctx.stroke();
+        } else if (id === 'snow') {     // snow caps and a blue shade line
+          ctx.fillStyle = '#f4f9ff';
+          ctx.beginPath(); ctx.ellipse(x, groundY + 8 - hh * .78, hw * .5, hh * .3, 0, Math.PI, 0); ctx.fill();
+          ctx.strokeStyle = 'rgba(141,162,189,.5)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.ellipse(x, groundY + 8, hw * .96, hh * .96, 0, Math.PI * 1.08, Math.PI * 1.5); ctx.stroke();
+        } else if (id === 'swamp') {    // reed tufts swaying on the crests
+          ctx.strokeStyle = '#5c7d40'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+          for (let k = 0; k < 4; k++) {
+            const rx = x - 18 + k * 12, sway = Math.sin(t * 1.6 + k * 2 + p) * 3;
+            ctx.beginPath(); ctx.moveTo(rx, groundY - hh * .62);
+            ctx.quadraticCurveTo(rx + sway, groundY - hh * .62 - 10, rx + sway * 1.6, groundY - hh * .62 - 20 - k % 3 * 4); ctx.stroke();
+          }
+          ctx.lineCap = 'butt';
+        } else {                        // hell: ember cracks glowing on the ridge
+          ctx.strokeStyle = `rgba(255,120,40,${.4 + .25 * Math.sin(t * 2.4 + p * 2)})`; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(x - hw * .5, groundY - hh * .3);
+          ctx.quadraticCurveTo(x - hw * .2, groundY - hh * .52, x + hw * .15, groundY - hh * .34); ctx.stroke();
+        }
       }
     }
   }
 
   function drawTree(sx) {
     const cx = sx + TILE / 2;
+    ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.beginPath(); ctx.ellipse(cx, groundY + 2, 30, 6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#6a4326'; ctx.fillRect(cx - 7, groundY - 84, 14, 84);
     ctx.fillStyle = '#563620'; ctx.fillRect(cx + 2, groundY - 84, 5, 84);
+    ctx.fillStyle = '#7d5433'; ctx.fillRect(cx - 7, groundY - 84, 3, 84);
+    ctx.strokeStyle = '#563620'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, groundY - 66); ctx.lineTo(cx - 22, groundY - 84); ctx.moveTo(cx, groundY - 72); ctx.lineTo(cx + 20, groundY - 90); ctx.stroke(); ctx.lineCap = 'butt';
     circle(cx, groundY - 104, 38, '#3a9150'); circle(cx - 26, groundY - 80, 27, '#3a9150'); circle(cx + 26, groundY - 80, 27, '#3a9150');
     circle(cx - 8, groundY - 114, 22, '#52b565'); circle(cx - 28, groundY - 86, 14, '#52b565');
+    circle(cx + 18, groundY - 98, 15, '#48a85c');
+    ctx.fillStyle = 'rgba(255,255,255,.18)';
+    circle(cx - 14, groundY - 118, 10, 'rgba(255,255,255,.16)'); circle(cx + 6, groundY - 124, 7, 'rgba(255,255,255,.16)');
+    for (let i = 0; i < 5; i++) {
+      const s = hash(sx * 31 + i);
+      circle(cx - 20 + (s % 44), groundY - 96 + ((s >>> 6) % 34), 2.5, '#ff6f91');
+    }
   }
-  function drawBush(sx) {
+  function drawBush(sx, h) {
     const cx = sx + TILE / 2;
     circle(cx - 12, groundY - 12, 15, '#3a9150'); circle(cx + 12, groundY - 12, 15, '#3a9150'); circle(cx, groundY - 20, 17, '#46a25a');
+    circle(cx - 5, groundY - 26, 9, 'rgba(255,255,255,.14)'); circle(cx + 14, groundY - 16, 6, 'rgba(255,255,255,.14)');
+    for (let i = 0; i < 4; i++) {
+      const s = hash(h * 13 + i + sx);
+      circle(cx - 10 + (s % 22), groundY - 14 + ((s >>> 5) % 12), 1.8, (s >>> 9) % 2 ? '#e14b6a' : '#ffd166');
+    }
+  }
+  function drawFence(sx, h) {
+    const cx = sx + TILE / 2, postH = 30 + (h % 8);
+    ctx.fillStyle = '#6b4a2b';
+    ctx.fillRect(sx + 4, groundY - postH, 6, postH); ctx.fillRect(sx + TILE - 12, groundY - postH - 4, 6, postH + 4);
+    ctx.fillStyle = '#7d5a35';
+    ctx.fillRect(sx + 2, groundY - postH + 6, TILE - 2, 4); ctx.fillRect(sx + 2, groundY - postH + 16, TILE - 2, 4);
+    ctx.fillStyle = 'rgba(0,0,0,.2)';
+    ctx.fillRect(sx + 4, groundY - 4, 6, 4); ctx.fillRect(sx + TILE - 12, groundY - 4, 6, 4);
+  }
+  function drawMushroomRing(sx, h) {
+    for (let i = 0; i < 4; i++) {
+      const s = hash(h * 37 + i), mx = sx + 8 + i * 10 + s % 5, mr = 3.4 + s % 3;
+      ctx.fillStyle = '#efe6cf'; ctx.fillRect(mx - 1, groundY - 7, 2.4, 7);
+      ctx.fillStyle = i % 2 ? '#d96a4e' : '#e8985a';
+      ctx.beginPath(); ctx.ellipse(mx, groundY - 7, mr, mr * .68, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(mx - 1.4, groundY - 9, 1.6, 1.6);
+    }
   }
   function drawRock(sx) {
     const cx = sx + TILE / 2;
@@ -1140,18 +1468,27 @@
     player.inLava = lava && nearGround;
   }
   function damagePlayer(amount, now) {
+    if (player.deathAt) return;
     playerHealth.current = Math.max(0, playerHealth.current - amount);
     lastDamageAt = now;
     nextHealthRegenAt = now + 4000;
     damageFlashUntil = now + 180;
-    if (playerHealth.current <= 0) respawn(now);
+    if (playerHealth.current <= 0) startDeath(now);
+  }
+  function startDeath(now) {
+    player.deathAt = now; player.reviveAt = 0;
+    player.vx = 0; player.hv = 0;
+    spawnDeathFx(currentSkin.id, player.x + player.w / 2, groundY, now);
+    deathBannerUntil = now + 2200;
   }
   function respawn(now) {
     player.x = 0; player.y = groundY - player.h; player.vy = 0; player.hv = 0; player.slippery = false;
     playerHealth.current = playerHealth.max;
     lastDamageAt = -Infinity;
     nextHealthRegenAt = 0;
-    deathBannerUntil = now + 2200; teleportFlashUntil = now + 450; gateLock = false;
+    teleportFlashUntil = now + 450; gateLock = false;
+    player.deathAt = 0; player.reviveAt = now;
+    spawnReviveFx(currentSkin.id, player.x + player.w / 2, groundY, now);
   }
 
   // ---------- zone scenery (swamp / snow / hell) ----------
@@ -1262,12 +1599,36 @@
     ctx.beginPath(); ctx.moveTo(sx + 4, groundY); ctx.quadraticCurveTo(cx + 2, groundY - 15 - h % 6, sx + 40, groundY); ctx.fill();
   }
   function drawCactus(sx, h) {
-    const cx = sx + TILE / 2;
+    const cx = sx + TILE / 2, topY = groundY - 38 - h % 12;
     ctx.fillStyle = '#3e6742';
-    ctx.fillRect(cx - 5, groundY - 38 - h % 12, 10, 38 + h % 12);
+    ctx.fillRect(cx - 5, topY, 10, 38 + h % 12);
     ctx.fillRect(cx - 16, groundY - 25, 12, 7); ctx.fillRect(cx - 16, groundY - 25, 6, 14);
     ctx.fillRect(cx + 4, groundY - 31, 12, 7); ctx.fillRect(cx + 10, groundY - 31, 6, 17);
-    ctx.fillStyle = '#668354'; ctx.fillRect(cx - 2, groundY - 36 - h % 12, 3, 34 + h % 12);
+    ctx.fillStyle = '#668354'; ctx.fillRect(cx - 2, topY + 2, 3, 34 + h % 12);
+    ctx.fillStyle = '#2e4d33';
+    for (let i = 0; i < 4; i++) { ctx.fillRect(cx - 5 + i * 3, topY + 6 + i * 8, 1.4, 4); ctx.fillRect(cx - 16 + i * 3, groundY - 24 + i * 4, 1.4, 3); }
+    if (h % 5 < 2) {              // a rare cactus flower on top
+      circle(cx, topY, 3.4, '#ff6f91'); circle(cx, topY, 1.6, '#ffe27a');
+      circle(cx - 3, topY - 2, 1.6, '#ff8ba7'); circle(cx + 3, topY - 2, 1.6, '#ff8ba7');
+    }
+  }
+  function drawPalm(sx, h) {
+    const cx = sx + TILE / 2, lean = (h % 2 ? 1 : -1) * (6 + h % 7), topX = cx + lean, topY = groundY - 74 - h % 14;
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(cx, groundY + 2, 26, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#8a6238'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, groundY); ctx.quadraticCurveTo(cx + lean * .4, groundY - 44, topX, topY); ctx.stroke();
+    ctx.strokeStyle = '#9c7245'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(cx - 1, groundY); ctx.quadraticCurveTo(cx + lean * .4 - 1, groundY - 44, topX - 1, topY); ctx.stroke();
+    ctx.lineCap = 'butt';
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI * .15 - i * Math.PI * .18, leaf = 26 + (h + i * 7) % 8;
+      ctx.strokeStyle = i % 2 ? '#3f8a4f' : '#4da05e'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(topX, topY);
+      ctx.quadraticCurveTo(topX + Math.cos(a) * leaf * .6, topY + Math.sin(a) * leaf * .6 - 8, topX + Math.cos(a) * leaf, topY + Math.sin(a) * leaf + 6);
+      ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+    circle(topX + 4, topY + 6, 3, '#8a5a2a'); circle(topX - 3, topY + 7, 3, '#8a5a2a');
   }
   function drawDesertRock(sx, h) {
     const cx = sx + TILE / 2;
@@ -1306,6 +1667,48 @@
     ctx.fillStyle = '#f7fbff'; ctx.fillRect(cx - 5, groundY - 56, 4, 8);
     ctx.fillStyle = '#eaf4fb'; ctx.fillRect(cx - 13, groundY - 3, 26, 3);
   }
+  function drawSnowman(sx, h) {
+    const cx = sx + TILE / 2, t = animTime / 1000;
+    ctx.fillStyle = 'rgba(0,0,0,.1)'; ctx.beginPath(); ctx.ellipse(cx, groundY + 2, 24, 5, 0, 0, Math.PI * 2); ctx.fill();
+    circle(cx, groundY - 13, 14, '#ffffff'); circle(cx, groundY - 34, 10, '#fdfdfd'); circle(cx, groundY - 49, 7, '#fbfbfd');
+    ctx.fillStyle = 'rgba(160,185,215,.35)';
+    ctx.beginPath(); ctx.ellipse(cx + 6, groundY - 12, 7, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2b2b33';
+    circle(cx - 2.4, groundY - 51, 1.3, '#2b2b33'); circle(cx + 2.4, groundY - 51, 1.3, '#2b2b33');
+    ctx.fillRect(cx - .8, groundY - 48, 1.8, 4);
+    ctx.fillStyle = '#e88a3c'; ctx.beginPath(); ctx.moveTo(cx + 1, groundY - 47.4); ctx.lineTo(cx + 9, groundY - 45.6); ctx.lineTo(cx + 1, groundY - 44.6); ctx.fill();
+    ctx.fillStyle = '#c0392b'; ctx.fillRect(cx - 7, groundY - 40, 14, 3.4);
+    ctx.fillStyle = '#8a5a2a'; ctx.fillRect(cx - 11, groundY - 53, 22, 2.6); ctx.fillRect(cx - 5, groundY - 61, 10, 8);
+    ctx.strokeStyle = '#6a4326'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - 9, groundY - 34); ctx.lineTo(cx - 20, groundY - 42 + Math.sin(t * 2) * 1.5);
+    ctx.moveTo(cx + 9, groundY - 34); ctx.lineTo(cx + 20, groundY - 42 + Math.sin(t * 2 + 1) * 1.5); ctx.stroke(); ctx.lineCap = 'butt';
+  }
+  function drawLilyPond(sx, h) {
+    ctx.fillStyle = '#3f6f8a'; ctx.beginPath(); ctx.ellipse(sx + TILE / 2, groundY - 2, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#548cb0'; ctx.beginPath(); ctx.ellipse(sx + TILE / 2 - 3, groundY - 3, 17, 4.6, 0, 0, Math.PI * 2); ctx.fill();
+    const t = animTime / 1000;
+    for (let i = 0; i < 3; i++) {
+      const s = hash(h * 41 + i), lx = sx + 12 + i * 12 + s % 6, ly = groundY - 2 + (s >>> 4) % 4;
+      ctx.fillStyle = '#4da05e';
+      ctx.beginPath(); ctx.ellipse(lx, ly, 6.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+      polygon([[lx, ly], [lx + 6.5, ly - 2.6], [lx + 6.5, ly + .4]], '#3f8a4f');
+      if (i === 1) { circle(lx + 2, ly - 3, 2.2, '#ff9fb8'); circle(lx + 2, ly - 3, 1, '#ffe27a'); }
+    }
+    for (let i = 0; i < 2; i++) {
+      const ph = ((t * .3) + hash(h + i)) % 1;
+      circle(sx + 16 + i * 14, groundY - 4 - ph * 8, 1.4, `rgba(214,255,190,${(1 - ph) * .8})`);
+    }
+  }
+  function drawLavaCrack(sx, h) {
+    const t = animTime / 1000, cx = sx + TILE / 2;
+    ctx.strokeStyle = `rgba(20,10,12,.9)`; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(sx + 6, groundY - 2); ctx.lineTo(cx - 2, groundY - 6); ctx.lineTo(sx + TILE - 8, groundY - 3); ctx.stroke();
+    ctx.strokeStyle = `rgba(255,${120 + Math.floor(60 * Math.sin(t * 2.6 + h))},30,${.75 + .2 * Math.sin(t * 3.4 + h)})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(sx + 6, groundY - 2); ctx.lineTo(cx - 2, groundY - 6); ctx.lineTo(sx + TILE - 8, groundY - 3); ctx.stroke();
+    const gl = ctx.createRadialGradient(cx, groundY - 4, 2, cx, groundY - 4, 26);
+    gl.addColorStop(0, `rgba(255,120,30,${.3 + .12 * Math.sin(t * 3 + h)})`); gl.addColorStop(1, 'rgba(255,80,20,0)');
+    ctx.fillStyle = gl; ctx.fillRect(cx - 26, groundY - 30, 52, 30);
+  }
   function drawHellTotem(sx, h) {
     const cx = sx + TILE / 2;
     ctx.fillStyle = '#24151a'; ctx.fillRect(cx - 8, groundY - 62, 16, 62);
@@ -1314,39 +1717,45 @@
     ctx.fillRect(cx - 4, groundY - 54, 8, 4); ctx.fillRect(cx - 6, groundY - 44, 12, 3);
   }
 
-  // Draws the decoration of one column according to its zone. The meadow keeps its original look.
+  // Draws the decoration of one column according to its zone.
   function drawScenery(b, col, sx, h, r) {
     const lone = hash(col - 1) % 100 >= 7 && hash(col + 1) % 100 >= 7;
     if (b === 0) {
       if (r < 8 && lone) drawCharredTree(sx);
-      else if (r < 22) drawObsidianSpikes(sx, h >>> 7);
-      else if (r < 30) drawBones(sx, h >>> 7);
-      else if (r < 38) drawEmberRock(sx);
-      else if (r < 43) drawHellTotem(sx, h);
+      else if (r < 20) drawObsidianSpikes(sx, h >>> 7);
+      else if (r < 28) drawBones(sx, h >>> 7);
+      else if (r < 36) drawEmberRock(sx);
+      else if (r < 41) drawHellTotem(sx, h);
+      else if (r < 50) drawLavaCrack(sx, h);
     } else if (b === 1) {
       if (r < 8 && lone) drawDeadTree(sx);
-      else if (r < 24) drawReeds(sx, h >>> 7);
-      else if (r < 36) drawSwampMushrooms(sx, h >>> 7);
-      else if (r < 42) drawMossRock(sx);
-      else if (r < 47) drawSwampSign(sx, h);
+      else if (r < 22) drawReeds(sx, h >>> 7);
+      else if (r < 34) drawSwampMushrooms(sx, h >>> 7);
+      else if (r < 40) drawMossRock(sx);
+      else if (r < 45) drawSwampSign(sx, h);
+      else if (r < 54) drawLilyPond(sx, h);
     } else if (b === 2) {
       if (r < 7 && lone) drawTree(sx);
-      else if (r < 17) drawBush(sx);
-      else if (r < 40) drawFlowers(sx, h >>> 7);
-      else if (r < 47) drawRock(sx);
-      else if (r < 52) drawGrassLamp(sx, h);
+      else if (r < 16) drawBush(sx, h);
+      else if (r < 36) drawFlowers(sx, h >>> 7);
+      else if (r < 43) drawRock(sx);
+      else if (r < 48) drawGrassLamp(sx, h);
+      else if (r < 55) drawFence(sx, h);
+      else if (r < 61) drawMushroomRing(sx, h);
     } else if (b === 3) {
-      if (r < 12) drawDesertDune(sx, h);
-      else if (r < 22) drawCactus(sx, h);
-      else if (r < 34) drawDesertRock(sx, h);
-      else if (r < 40) drawDesertRuins(sx, h);
-      else if (r < 48) drawBones(sx, h >>> 7);
+      if (r < 10) drawDesertDune(sx, h);
+      else if (r < 19) drawCactus(sx, h);
+      else if (r < 30) drawDesertRock(sx, h);
+      else if (r < 36) drawDesertRuins(sx, h);
+      else if (r < 43) drawBones(sx, h >>> 7);
+      else if (r < 49) drawPalm(sx, h);
     } else if (b === 4) {
-      if (r < 12 && lone) drawPine(sx);
-      else if (r < 26) drawSnowMound(sx);
-      else if (r < 36) drawIceCrystal(sx, h >>> 7);
-      else if (r < 42) drawSnowRock(sx);
-      else if (r < 47) drawSnowMonument(sx, h);
+      if (r < 11 && lone) drawPine(sx);
+      else if (r < 23) drawSnowMound(sx);
+      else if (r < 32) drawIceCrystal(sx, h >>> 7);
+      else if (r < 38) drawSnowRock(sx);
+      else if (r < 43) drawSnowMonument(sx, h);
+      else if (r < 48) drawSnowman(sx, h);
     }
   }
 
@@ -1405,6 +1814,60 @@
       for (let i = 0; i < 4; i++) ctx.fillRect(sx + 4 + ((h >>> (i * 4)) % 38), groundY + 12 + ((h >>> (i * 3 + 2)) % 26), 3, 5);
       ctx.fillStyle = g.band; ctx.fillRect(sx, groundY + TILE - 12, TILE, 12);   // soil under the surface
       for (let i = 0; i < 6; i++) ctx.fillRect(sx + 4 + i * 8, groundY + TILE - 14 - ((h >>> i) % 3) * 2, 4, 4);
+      // per-zone surface detailing on the top tile (skipped under hazards and gates)
+      if (!hazardAt(col) && !nearGate(col)) {
+      const bId = BIOMES[biomeAtCol(col)].id, t2 = animTime / 1000;
+      if (bId === 'grass') {
+        for (let i = 0; i < 4; i++) {          // grass blades over the edge
+          const bx = sx + 3 + ((h >>> (i * 5)) % 40), bh = 4 + ((h >>> (i * 3 + 1)) % 6);
+          ctx.strokeStyle = i % 2 ? '#8be07f' : '#4a9f52'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(bx, groundY + 2);
+          ctx.quadraticCurveTo(bx + Math.sin(t2 * 1.8 + bx) * 1.6, groundY - bh * .6, bx + Math.sin(t2 * 1.8 + bx) * 2.6, groundY - bh);
+          ctx.stroke();
+        }
+        ctx.lineCap = 'butt';
+      } else if (bId === 'desert') {
+        ctx.fillStyle = 'rgba(255,232,180,.55)';
+        for (let i = 0; i < 3; i++) ctx.fillRect(sx + 4 + ((h >>> (i * 5)) % 34), groundY + 8 + ((h >>> (i * 3)) % 22), 7, 1.6);
+        ctx.fillStyle = 'rgba(148,102,60,.5)';
+        for (let i = 0; i < 2; i++) { const px2 = sx + 6 + ((h >>> (i * 7 + 2)) % 34); ctx.beginPath(); ctx.ellipse(px2, groundY + 30, 3, 2, 0, 0, Math.PI * 2); ctx.fill(); }
+      } else if (bId === 'snow') {
+        for (let i = 0; i < 5; i++) {          // twinkling frost sparkles
+          const sxp = sx + 4 + ((h >>> (i * 5)) % 38), tw = .3 + .7 * Math.abs(Math.sin(t2 * 2 + i * 2 + col));
+          ctx.fillStyle = `rgba(255,255,255,${tw})`; ctx.fillRect(sxp, groundY + 4 + ((h >>> (i * 3 + 2)) % 20), 2, 2);
+        }
+        ctx.fillStyle = 'rgba(141,162,189,.4)'; ctx.fillRect(sx + ((h >>> 9) % 20), groundY + 26, 12, 2);
+      } else if (bId === 'swamp') {
+        ctx.fillStyle = 'rgba(190,225,235,.25)';   // wet sheen puddles
+        ctx.beginPath(); ctx.ellipse(sx + 8 + ((h >>> 5) % 26), groundY + 10, 9, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(55,81,44,.7)';
+        for (let i = 0; i < 3; i++) ctx.fillRect(sx + 4 + ((h >>> (i * 6)) % 36), groundY + 16 + ((h >>> (i * 4 + 1)) % 18), 3, 2);
+      } else {
+        ctx.strokeStyle = `rgba(255,110,30,${.4 + .25 * Math.sin(t2 * 2.2 + col)})`; ctx.lineWidth = 1.8;   // ember cracks
+        ctx.beginPath(); ctx.moveTo(sx + 5, groundY + 16); ctx.lineTo(sx + 18, groundY + 22); ctx.lineTo(sx + 34, groundY + 15); ctx.stroke();
+        ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(sx + 6 + ((h >>> 7) % 28), groundY + 30, 8, 3);
+      }
+      // buried details in the first soil row, per zone
+      if (h % 5 === 0) {
+        const uy = groundY + TILE + 8 + (h >>> 3) % 14, ux = sx + 8 + (h >>> 6) % 26;
+        if (bId === 'grass' || bId === 'swamp') {           // buried stones / roots
+          ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(ux + 6, uy + 4, 7, 4.6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = bId === 'grass' ? '#8d99a8' : '#5c6a4a'; ctx.beginPath(); ctx.ellipse(ux + 5, uy + 2.4, 6.4, 4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.ellipse(ux + 3, uy + 1, 2.6, 1.4, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (bId === 'desert') {                       // buried pottery
+          ctx.fillStyle = '#a8805a'; ctx.fillRect(ux, uy, 12, 8);
+          ctx.fillStyle = '#7d5c3c'; ctx.fillRect(ux + 2, uy + 2, 8, 1.6); ctx.fillRect(ux - 1, uy - 1, 14, 2);
+        } else if (bId === 'snow') {                         // buried ice chunks
+          polygon([[ux, uy + 8], [ux + 5, uy], [ux + 11, uy + 4], [ux + 8, uy + 9], [ux + 2, uy + 10]], '#cfe4f5');
+          polygon([[ux + 5, uy], [ux + 11, uy + 4], [ux + 8, uy + 9]], '#a9c8e2');
+        } else {                                             // hell: buried skulls and coals
+          circle(ux + 5, uy + 4, 4.4, '#d8d0c0');
+          ctx.fillStyle = '#1a0e10'; ctx.fillRect(ux + 2.6, uy + 2.4, 2, 2); ctx.fillRect(ux + 6.4, uy + 2.4, 2, 2);
+          ctx.fillStyle = '#241416'; ctx.fillRect(ux + 3.4, uy + 7, 3.6, 1.6);
+          circle(ux + 14, uy + 5, 2.4, `rgba(255,${110 + (h >>> 9) % 60},30,${.5 + .3 * Math.sin(t2 * 3 + h)})`);
+        }
+      }
+      }
       // soil rows, getting darker with depth
       for (let row = 1; row < rows; row++) {
         const y = groundY + row * TILE, t = Math.min(1, row / 6);
@@ -2012,16 +2475,23 @@
 
     const attacking = performance.now() < attackAnimUntil;
     const activeSprite = playerFrames[player.facing][attacking ? 1 : 0];
+    const fallK = player.deathAt ? (animTime - player.deathAt) / DEATH_MS : null;
+    const riseK = player.reviveAt ? (animTime - player.reviveAt) / REVIVE_MS : null;
+    const corpseGone = player.deathAt && fallK >= 1 + DEATH_PAUSE_MS / DEATH_MS && !(riseK !== null && riseK < 1);
     if (currentSkin.hd) {   // native 64x64 skin: pose + strike stage are chosen independently (jump + strike works)
       const hk = heroKey(player.grounded, player.vy, animTime < landUntil, player.walkPhase, player.sprinting);
       const hsx = hk === 'up' ? .94 : hk === 'fall' ? .96 : hk === 'land' ? 1.08 : 1, hsy = hk === 'up' ? 1.07 : hk === 'fall' ? 1.05 : hk === 'land' ? .9 : 1;
       const hax = px + player.w / 2, hfy = player.y + (player.inMud ? 6 : 0) + player.h;
-      ctx.save();
-      ctx.translate(hax, hfy); ctx.scale(hsx, hsy); ctx.translate(-hax, -hfy);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(heroFrame(hk, heroStage(animTime, attackAnimUntil, ATTACK_ANIM_MS), player.facing === 'left'), hax - 64, hfy - 112, 128, 128);
-      ctx.restore();
-    } else if (activeSprite.complete && activeSprite.naturalWidth > 0) {
+      if (!corpseGone) {
+        ctx.save();
+        ctx.translate(hax, hfy); ctx.scale(hsx, hsy); ctx.translate(-hax, -hfy);
+        if (fallK !== null && fallK < 1) applyFallTransform(ctx, hax, hfy, player.facing, fallK);
+        else if (riseK !== null && riseK < 1) applyRiseTransform(ctx, hax, hfy, riseK, currentSkin.id, animTime);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(heroFrame(hk, heroStage(animTime, attackAnimUntil, ATTACK_ANIM_MS), player.facing === 'left'), hax - 64, hfy - 112, 128, 128);
+        ctx.restore();
+      }
+    } else if (activeSprite.complete && activeSprite.naturalWidth > 0 && !corpseGone) {
       ctx.imageSmoothingEnabled = false;
       // Same scale as before (16x17 source px -> 90x96). The crop is 22 rows tall so the
       // strike frame, whose axe dips below the feet, is not cut off; idle looks unchanged.
@@ -2047,6 +2517,8 @@
       const anchorX = px + player.w / 2, feetY = player.y + sink + player.h;
       ctx.save();
       ctx.translate(anchorX, feetY); ctx.scale(squashX, squashY); ctx.translate(-anchorX, -feetY);
+      if (fallK !== null && fallK < 1) applyFallTransform(ctx, anchorX, feetY, player.facing, fallK);
+      else if (riseK !== null && riseK < 1) applyRiseTransform(ctx, anchorX, feetY, riseK, currentSkin.id, animTime);
       ctx.drawImage(up2(drawSrc), sourceX, sourceY, sourceW, sourceH, spriteX, player.y + sink, spriteW, spriteH);
       ctx.restore();
     }
@@ -2080,6 +2552,7 @@
       ctx.beginPath(); ctx.arc(sx, sy, 1.4, 0, Math.PI * 2); ctx.fill();
     });
     ctx.globalAlpha = 1;
+    drawDeathFx(animTime);
     drawHealthBar(px - 2, player.y - 13, 52, 6, playerHealth.current / playerHealth.max);
     if (duelMode) drawArenaEmbers(); else drawAmbient();
 
@@ -3016,10 +3489,18 @@
   }));
   refreshDuelBindLabels();
   function duelRespawn(p,st,spawnX,now){
-    if(st.health<=0 && !st.respawnAt) st.respawnAt=now+1800;
+    if(st.health<=0 && !st.respawnAt){
+      st.respawnAt=now+1800;
+      if(!p.deathAt){
+        p.deathAt=now;p.reviveAt=0;p.vx=0;p.hv=0;
+        spawnDeathFx(duelSkinOf(p).id,p.x+p.w/2,duelGround(),now);
+      }
+    }
     if(st.respawnAt && now>=st.respawnAt){
       p.x=spawnX;p.y=duelGround()-p.h;p.vx=p.vy=p.hv=0;p.grounded=true;duelGateLocks[p===duelP1?'p1':'p2']=false;
       st.health=100;st.respawnAt=0;st.lastDamage=now;st.nextRegen=now+4000;
+      p.deathAt=0;p.reviveAt=now;
+      spawnReviveFx(duelSkinOf(p).id,p.x+p.w/2,duelGround(),now);
     }
   }
   function duelHit(attacker,target,st,other,now){
@@ -3138,6 +3619,7 @@
     duelRespawn(duelP1,duelState.p1,-TILE*4,now);
     duelRespawn(duelP2,duelState.p2,TILE*3,now);
     updateDuelProjectiles(dt,now);
+    updateDeathFx(dt,now);
     const rem=Math.max(0,duelEndsAt-now);
     $('duelClock').textContent=`${String(Math.floor(rem/60000)).padStart(2,'0')}:${String(Math.floor(rem/1000)%60).padStart(2,'0')}`;
     $('duelP1Hud').textContent=`P1: ${Math.ceil(duelState.p1.health)}%`;
@@ -3371,11 +3853,19 @@
       currentSkin=skin;rigKind=skin.rig||'hero';curRig=rigKind;
       const fs=frameSet(skin);playerFrames.right=fs.right;playerFrames.left=fs.left;
       ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(px+p.w/2,groundY+3,18,5,0,0,Math.PI*2);ctx.fill();
+      const nowD=performance.now();
+      const fallK=p.deathAt?(nowD-p.deathAt)/DEATH_MS:null;
+      const riseK=p.reviveAt?(nowD-p.reviveAt)/REVIVE_MS:null;
+      const corpseGone=p.deathAt&&fallK>=1+DEATH_PAUSE_MS/DEATH_MS&&!(riseK!==null&&riseK<1);
+      if(!corpseGone){
       if(skin.hd){
         const hk=heroKey(p.grounded,p.vy,false,p.walkPhase,p.sprinting);
         const hfy=y+(p.inMud?6:0)+p.h;
-        ctx.imageSmoothingEnabled=false;
+        ctx.save();ctx.imageSmoothingEnabled=false;
+        if(fallK!==null&&fallK<1)applyFallTransform(ctx,px+p.w/2,hfy,p.facing,fallK);
+        else if(riseK!==null&&riseK<1)applyRiseTransform(ctx,px+p.w/2,hfy,riseK,skin.id,nowD);
         ctx.drawImage(heroFrame(hk,heroStage(animTime,st.attackUntil,ATTACK_ANIM_MS),p.facing==='left'),px+p.w/2-64,hfy-112,128,128);
+        ctx.restore();
       }else{
         const active=playerFrames[p.facing][attacking?1:0];
         if(active&&active.complete&&active.naturalWidth>0){
@@ -3384,9 +3874,14 @@
           const spriteX=p.facing==='right'?px:px+p.w-spriteW;
           const pose=!p.grounded?(p.vy< -1.5?POSES.up:p.vy>1.5?POSES.fall:POSES.apex):(p.walkPhase>0?POSES.walk[Math.floor(p.walkPhase)%POSES.walk.length]:null);
           const frame=(pose&&getPoseFrame(p.facing,attacking,pose))||active;
-          ctx.imageSmoothingEnabled=false;
+          const feetY=y+(p.inMud?6:0)+p.h;
+          ctx.save();ctx.imageSmoothingEnabled=false;
+          if(fallK!==null&&fallK<1)applyFallTransform(ctx,px+p.w/2,feetY,p.facing,fallK);
+          else if(riseK!==null&&riseK<1)applyRiseTransform(ctx,px+p.w/2,feetY,riseK,skin.id,nowD);
           ctx.drawImage(up2(frame),sourceX,sourceY,sourceW,sourceH,spriteX,y+(p.inMud?6:0),spriteW,spriteH);
+          ctx.restore();
         }
+      }
       }
       drawDuelShield(p,st,skin,performance.now());
       drawChargeAura(ctx,skin?.id||'original',px+p.w/2,y+p.h,st,performance.now());
@@ -3404,6 +3899,7 @@
       // Temporarily bind the original renderer to this player's independent state.
       player.x=p.x;player.y=p.y;player.w=p.w;player.h=p.h;player.vx=p.vx;player.vy=p.vy;
       player.grounded=p.grounded;player.facing=p.facing;player.hv=p.hv;player.walkPhase=p.walkPhase;player.sprinting=p.sprinting;
+      player.deathAt=p.deathAt||0;player.reviveAt=p.reviveAt||0;
       player.inMud=!!p.inMud;player.onIce=!!p.onIce;player.inLava=!!p.inLava;player.slippery=!!p.slippery;cameraX=Math.max(ARENA_MIN_X,Math.min(ARENA_MAX_X-width,p.x+p.w/2-width/2));
       height=h;groundY=Math.floor(h*.72/TILE)*TILE;
       player.y=Math.min(player.y,groundY-player.h);
@@ -3428,6 +3924,7 @@
       Object.assign(player,old.player);
       player.grounded=old.player.grounded;player.facing=old.player.facing;player.hv=old.player.hv;player.walkPhase=old.player.walkPhase;player.sprinting=old.player.sprinting;
       cameraX=old.cameraX;width=old.width;height=old.height;groundY=old.groundY;currentSkin=old.currentSkin;rigKind=old.rigKind;curRig=old.curRig;
+      player.deathAt=old.player.deathAt;player.reviveAt=old.player.reviveAt;
       playerFrames.right=old.frames.right;playerFrames.left=old.frames.left;playerHealth.current=old.health;player.inMud=old.inMud;player.onIce=old.onIce;player.inLava=old.inLava;player.slippery=old.slippery;
       attackAnimUntil=old.attackAnimUntil;slashFxUntil=old.slashFxUntil;landUntil=old.landUntil;
     }
