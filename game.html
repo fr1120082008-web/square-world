@@ -225,6 +225,24 @@
   .key-button.waiting { background: rgba(242,184,102,.16); border-color: #f2b866; }
   .setting-row input[type="checkbox"] { accent-color: var(--accent); }
   .settings-panel, .menu-card, .skin-card { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+
+  /* ==== polish pass: gradient title, glowing accents, livelier cards ==== */
+  .start-menu { background:
+    radial-gradient(ellipse at 50% 26%, rgba(95,224,190,.12), transparent 55%),
+    radial-gradient(ellipse at center, rgba(13,21,32,.55), rgba(8,13,21,.94)); }
+  .menu-card h1, .skin-head h2 { background: linear-gradient(115deg, #7ee7c2 20%, #ffd37a 75%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .menu-card h1 { letter-spacing: .5px; filter: drop-shadow(0 3px 12px rgba(95,224,190,.25)); }
+  .skin-head h2, .settings-head h2 { text-shadow: 0 0 18px rgba(95,224,190,.3); }
+  .menu-btn.primary { background: linear-gradient(135deg, #6fe6c4, #3fc9a4); }
+  .menu-btn.primary:hover { background: linear-gradient(135deg, #8befd2, #58d6b0); }
+  .skin-showcase canvas { animation: floaty 3.4s ease-in-out infinite; }
+  .skin-option canvas { transition: transform .18s var(--ease); }
+  .skin-option:hover canvas { transform: translateY(-3px) scale(1.07); }
+  .skin-option:hover { border-color: rgba(255,255,255,.35); }
+  #skinPreview { box-shadow: inset 0 10px 30px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.05); }
+  .settings-button { box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+  .menu-hint b, .skin-note b { color: #9fe8d4; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
 </style>
 </head>
@@ -1281,7 +1299,7 @@
   }
 
   function drawTree(sx) {
-    const cx = sx + TILE / 2;
+    const cx = sx + TILE / 2, t = performance.now() / 1000;
     ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.beginPath(); ctx.ellipse(cx, groundY + 2, 30, 6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#6a4326'; ctx.fillRect(cx - 7, groundY - 84, 14, 84);
     ctx.fillStyle = '#563620'; ctx.fillRect(cx + 2, groundY - 84, 5, 84);
@@ -1293,9 +1311,18 @@
     circle(cx + 18, groundY - 98, 15, '#48a85c');
     ctx.fillStyle = 'rgba(255,255,255,.18)';
     circle(cx - 14, groundY - 118, 10, 'rgba(255,255,255,.16)'); circle(cx + 6, groundY - 124, 7, 'rgba(255,255,255,.16)');
-    for (let i = 0; i < 5; i++) {
-      const s = hash(sx * 31 + i);
-      circle(cx - 20 + (s % 44), groundY - 96 + ((s >>> 6) % 34), 2.5, '#ff6f91');
+    // apples: they sway in the breeze, and shake harder as the player runs past them
+    const pdx = (player.x + player.w / 2) - cameraX - cx;
+    const rush = Math.max(0, 1 - Math.abs(pdx) / 130);
+    for (let i = 0; i < 6; i++) {
+      const s = hash(sx * 31 + i * 7 + 3);
+      const ax = cx - 26 + (s % 54), ay = groundY - 128 + ((s >>> 6) % 34), ph = i * 1.9 + (s >>> 9) % 7;
+      const sway = Math.sin(t * 1.7 + ph) * (.6 + rush * 2.2);
+      const wig = Math.cos(t * 2.6 + ph * 1.4) * (.4 + rush * 2.4);
+      ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(ax + sway, ay - 2.6 + wig); ctx.lineTo(ax + sway * 1.2, ay - 5 + wig * 1.3); ctx.stroke();
+      circle(ax + sway, ay + wig, 3.2, '#d92e42');
+      circle(ax + sway - 1, ay + wig - 1, 1.1, '#ff8b98');
     }
   }
   function drawBush(sx, h) {
@@ -2487,7 +2514,7 @@
         ctx.translate(hax, hfy); ctx.scale(hsx, hsy); ctx.translate(-hax, -hfy);
         if (fallK !== null && fallK < 1) applyFallTransform(ctx, hax, hfy, player.facing, fallK);
         else if (riseK !== null && riseK < 1) applyRiseTransform(ctx, hax, hfy, riseK, currentSkin.id, animTime);
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = true;
         ctx.drawImage(heroFrame(hk, heroStage(animTime, attackAnimUntil, ATTACK_ANIM_MS), player.facing === 'left'), hax - 64, hfy - 112, 128, 128);
         ctx.restore();
       }
@@ -3027,29 +3054,34 @@
     const ck = rig + key + '|' + stage + (left ? 'L' : 'R');
     if (heroCache.has(ck)) return heroCache.get(ck);
     if (left) {
-      const r = heroFrame(key, stage, false, rig), m = mkCanvas(64, 64), g = m.getContext('2d');
-      g.translate(64, 0); g.scale(-1, 1); g.drawImage(r, 0, 0);
+      const r = heroFrame(key, stage, false, rig), m = mkCanvas(r.width, r.height), g = m.getContext('2d');
+      g.translate(r.width, 0); g.scale(-1, 1); g.drawImage(r, 0, 0);
       heroCache.set(ck, m); return m;
     }
-    const S = 4, big = mkCanvas(64 * S, 64 * S), bg = big.getContext('2d', { willReadFrequently: true });
-    bg.scale(S, S);
+    // HQ render: the vector art is sampled onto a 3x denser pixel grid (192x192) so the
+    // figure keeps its crisp pixel style while gaining 9x more detail than the old 64x64.
+    const Q = 3, S = 4, G = 64 * Q, big = mkCanvas(G * S, G * S), bg = big.getContext('2d', { willReadFrequently: true });
+    bg.scale(S * Q, S * Q);
     const info = rig === 'block' ? blockDraw(bg, blockPose(key), stage)
       : rig === 'skeleton' ? skeletonDraw(bg, heroPose(key), stage)
       : rig === 'wizard' ? wizardDraw(bg, heroPose(key), stage)
       : heroDraw(bg, heroPose(key), stage);
-    const d = bg.getImageData(0, 0, 64 * S, 64 * S).data, out = mkCanvas(64, 64), og = out.getContext('2d'), im = og.createImageData(64, 64);
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-      const i = ((y * S + 2) * 64 * S + x * S + 2) * 4, o = (y * 64 + x) * 4;
+    const d = bg.getImageData(0, 0, G * S, G * S).data, out = mkCanvas(G, G), og = out.getContext('2d'), im = og.createImageData(G, G);
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+      const i = ((y * S + 2) * G * S + x * S + 2) * 4, o = (y * G + x) * 4;
       if (d[i + 3] > 127) { im.data[o] = d[i]; im.data[o + 1] = d[i + 1]; im.data[o + 2] = d[i + 2]; im.data[o + 3] = 255; }
     }
     og.putImageData(im, 0, 0);
     if (stage >= 1) {   // slash streak behind the blade (tinted with the skin's glow colour)
+      og.save(); og.scale(Q, Q);
       const gc = RIG_PALS[rig] && RIG_PALS[rig].glow ? RIG_PALS[rig].glow : '#ffffff';
       const [gr, gg2, gb] = [1, 3, 5].map(i => parseInt(gc.slice(i, i + 2), 16));
       og.strokeStyle = `rgba(${gr},${gg2},${gb},.75)`; og.lineWidth = 1.6; og.lineCap = 'round';
       const a0 = HERO_ATK[stage - 1].th * Math.PI / 180, a1 = HERO_ATK[stage].th * Math.PI / 180;
       og.beginPath(); og.arc(info.hand[0], info.hand[1], info.r || 15, a0 + .1, a1 - .1); og.stroke();
+      og.restore();
     }
+    if (heroCache.size > 300) heroCache.delete(heroCache.keys().next().value);
     heroCache.set(ck, out); return out;
   }
   // pose key for the game / preview from the same state values the old sprite code uses
@@ -3378,7 +3410,7 @@
     g.imageSmoothingEnabled = false;
     g.save();
     g.translate(px + 24, feetY); g.scale(sx, sy); g.translate(-(px + 24), -feetY);
-    if (currentSkin.hd) g.drawImage(heroFrame(heroKey(pv.grounded, pv.vy, now < pv.landUntil, pv.walkPhase, PV_PHASES[pv.idx].id === 'sprint'), heroStage(now, pv.attackUntil, ATTACK_ANIM_MS), false), px + 24 - 64, feetY - 112, 128, 128);
+    if (currentSkin.hd) { g.imageSmoothingEnabled = true; g.drawImage(heroFrame(heroKey(pv.grounded, pv.vy, now < pv.landUntil, pv.walkPhase, PV_PHASES[pv.idx].id === 'sprint'), heroStage(now, pv.attackUntil, ATTACK_ANIM_MS), false), px + 24 - 64, feetY - 112, 128, 128); }
     else g.drawImage(up2(src), 22, 10, 32, 44, px, feetY - 96, 90, 22 * (96 / 17));
     g.restore();
     if (now < pv.shieldUntil) drawShieldFx(g, currentSkin.id, px + 24, feetY - 60, 1, Math.min(1, (now - pv.shieldStart) / 500), now);
@@ -3861,7 +3893,7 @@
       if(skin.hd){
         const hk=heroKey(p.grounded,p.vy,false,p.walkPhase,p.sprinting);
         const hfy=y+(p.inMud?6:0)+p.h;
-        ctx.save();ctx.imageSmoothingEnabled=false;
+        ctx.save();ctx.imageSmoothingEnabled=true;
         if(fallK!==null&&fallK<1)applyFallTransform(ctx,px+p.w/2,hfy,p.facing,fallK);
         else if(riseK!==null&&riseK<1)applyRiseTransform(ctx,px+p.w/2,hfy,riseK,skin.id,nowD);
         ctx.drawImage(heroFrame(hk,heroStage(animTime,st.attackUntil,ATTACK_ANIM_MS),p.facing==='left'),px+p.w/2-64,hfy-112,128,128);
