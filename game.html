@@ -339,7 +339,7 @@
       <p class="dev-error hidden" id="devError">كلمة السر غير صحيحة</p>
     </div>
     <div id="devBrowser" class="hidden">
-      <p class="dev-note">اضغط + لإضافة شخصية جديدة، أو اختر شخصية لتعديل رسوماتها واسمها:</p>
+      <p class="dev-note">اضغط + لإضافة شخصية جديدة، أو اختر شخصية لتعديل رسوماتها واسمها. 🗑 على بطاقة الشخصية يحذفها بالكامل (مع تأكيد):</p>
       <div class="dev-grid" id="devGrid"></div>
     </div>
     <div id="devDetail" class="hidden"></div>
@@ -435,7 +435,7 @@
 .dev-error{color:#ff7a6a;font-size:12px;margin:6px 0 0}
 .dev-error.hidden{display:none}
 .dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
-.dev-skin-card{background:#142238;border:1px solid #ffffff30;border-radius:12px;color:#fff;padding:8px 6px;cursor:pointer;text-align:center}
+.dev-skin-card{position:relative;background:#142238;border:1px solid #ffffff30;border-radius:12px;color:#fff;padding:8px 6px;cursor:pointer;text-align:center}
 .dev-skin-card:hover{border-color:#55e0c0;background:#1c3b48}
 .dev-skin-card canvas{width:64px;height:64px;image-rendering:pixelated}
 .dev-skin-card b{display:block;font-size:12px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2846,7 +2846,7 @@
         const nowD0 = animTime;
         const dashS = activeDuelState && nowD0 < activeDuelState.dashUntil;
         const shieldPhase0 = activeDuelState && nowD0 < activeDuelState.shieldUntil ? (500 - (activeDuelState.shieldUntil - nowD0)) / 500 : -1;
-        ctx.drawImage(hdFrameFor(currentSkin, hk, heroStage(nowD0, attackAnimUntil, ATTACK_ANIM_MS), player.facing === 'left', dashS, shieldPhase0, nowD0), hax - 64, hfy - 112, 128, 128);
+        ctx.drawImage(hdFrameFor(currentSkin, hk, heroStage(nowD0, attackAnimUntil, ATTACK_ANIM_MS), player.facing === 'left', dashS, shieldPhase0, nowD0, player.walkPhase), hax - 64, hfy - 112, 128, 128);
         ctx.restore();
       }
     } else if (activeSprite.complete && activeSprite.naturalWidth > 0 && !corpseGone) {
@@ -2871,7 +2871,7 @@
         else pose = POSES.apex;
       } else if (animTime < landUntil) { pose = POSES.land; squashX = 1.08; squashY = .9; }
       else if (player.walkPhase > 0) pose = POSES.walk[Math.floor(player.walkPhase) % POSES.walk.length];
-      const drawSrc = devSpriteFor(currentSkin, player.facing, attacking, pose, player.sprinting, animTime < landUntil, !player.grounded) || (pose && getPoseFrame(player.facing, attacking, pose)) || activeSprite;
+      const drawSrc = devSpriteFor(currentSkin, player.facing, attacking, pose, player.sprinting, animTime < landUntil, player.walkPhase) || (pose && getPoseFrame(player.facing, attacking, pose)) || activeSprite;
       const anchorX = px + player.w / 2, feetY = player.y + sink + player.h;
       ctx.save();
       ctx.translate(anchorX, feetY); ctx.scale(squashX, squashY); ctx.translate(-anchorX, -feetY);
@@ -3788,7 +3788,7 @@
     g.imageSmoothingEnabled = false;
     g.save();
     g.translate(px + 24, feetY); g.scale(sx, sy); g.translate(-(px + 24), -feetY);
-    if (currentSkin.hd) { g.imageSmoothingEnabled = true; g.drawImage(hdFrameFor(currentSkin, heroKey(pv.grounded, pv.vy, now < pv.landUntil, pv.walkPhase, PV_PHASES[pv.idx].id === 'sprint'), heroStage(now, pv.attackUntil, ATTACK_ANIM_MS), false, false, false, now), px + 24 - 64, feetY - 112, 128, 128); }
+    if (currentSkin.hd) { g.imageSmoothingEnabled = true; g.drawImage(hdFrameFor(currentSkin, heroKey(pv.grounded, pv.vy, now < pv.landUntil, pv.walkPhase, PV_PHASES[pv.idx].id === 'sprint'), heroStage(now, pv.attackUntil, ATTACK_ANIM_MS), false, false, false, now, pv.walkPhase), px + 24 - 64, feetY - 112, 128, 128); }
     else g.drawImage(up2(src), 22, 10, 32, 44, px, feetY - 96, 90, 22 * (96 / 17));
     g.restore();
     if (now < pv.shieldUntil) drawShieldFx(g, currentSkin.id, px + 24, feetY - 60, 1, Math.min(1, (now - pv.shieldStart) / 500), now);
@@ -4153,7 +4153,7 @@
         else if(riseK!==null&&riseK<1)applyRiseTransform(ctx,px+p.w/2,hfy,riseK,skin.id,nowD);
         const dashP = nowD < st.dashUntil;
         const shieldPhaseD = nowD < st.shieldUntil ? (500 - (st.shieldUntil - nowD)) / 500 : -1;
-        ctx.drawImage(hdFrameFor(skin, hk, heroStage(animTime, st.attackUntil, ATTACK_ANIM_MS), p.facing === 'left', dashP, shieldPhaseD, nowD), px + p.w / 2 - 64, hfy - 112, 128, 128);
+        ctx.drawImage(hdFrameFor(skin, hk, heroStage(animTime, st.attackUntil, ATTACK_ANIM_MS), p.facing === 'left', dashP, shieldPhaseD, nowD, p.walkPhase), px + p.w / 2 - 64, hfy - 112, 128, 128);
         ctx.restore();
       }else{
         const active=playerFrames[p.facing][attacking?1:0];
@@ -4162,7 +4162,7 @@
           const spriteW=90/32*sourceW,spriteH=96/34*sourceH;
           const spriteX=p.facing==='right'?px:px+p.w-spriteW;
           const pose=!p.grounded?(p.vy< -1.5?POSES.up:p.vy>1.5?POSES.fall:POSES.apex):(p.walkPhase>0?POSES.walk[Math.floor(p.walkPhase)%POSES.walk.length]:null);
-          const frame = devSpriteFor(skin, p.facing, attacking, pose, p.sprinting, false, !p.grounded) || (pose && getPoseFrame(p.facing, attacking, pose)) || active;
+          const frame = devSpriteFor(skin, p.facing, attacking, pose, p.sprinting, false, p.walkPhase) || (pose && getPoseFrame(p.facing, attacking, pose)) || active;
           const feetY=y+(p.inMud?6:0)+p.h;
           ctx.save();ctx.imageSmoothingEnabled=false;
           if(fallK!==null&&fallK<1)applyFallTransform(ctx,px+p.w/2,feetY,p.facing,fallK);
@@ -4247,7 +4247,7 @@
   ];
   const JUMP_IDX = { up: 0, apex: 1, fall: 2, land: 3 };
   let devFrames = {}, devSkins = { added: [], renames: {} }, devFrameImgs = {};
-  let devUnlocked = false, devPendingPick = null;
+  let devUnlocked = false, devPendingPick = null, devCurrentSkin = null;
   try { devFrames = JSON.parse(localStorage.getItem(DEV_FRAMES_KEY) || '{}') || {}; } catch (e) {}
   try { devSkins = Object.assign({ added: [], renames: {} }, JSON.parse(localStorage.getItem(DEV_SKINS_KEY) || '{}') || {}); } catch (e) {}
   function saveDevFrames() { try { localStorage.setItem(DEV_FRAMES_KEY, JSON.stringify(devFrames)); } catch (e) {} }
@@ -4264,8 +4264,32 @@
     if (devFrameImgs[key]) { const im = devFrameImgs[key]; return im.complete && im.naturalWidth ? im : null; }
     const src = devFrames[skinId]?.[pose]?.[dir]?.[i];
     if (!src) return null;
-    const im = new Image(); im.src = src; devFrameImgs[key] = im;
+    const im = new Image(); im.src = src;
+    im.onload = () => { if (devMenuOpen() && devCurrentSkin && devCurrentSkin.id === skinId) renderDevDetail(devCurrentSkin); };
+    devFrameImgs[key] = im;
     return im.complete && im.naturalWidth ? im : null;
+  }
+  function deleteDevFrame(skinId, pose, dir, i) {
+    const list = devFrames[skinId]?.[pose]?.[dir];
+    if (!list) return;
+    list[i] = null;
+    while (list.length && list[list.length - 1] == null) list.pop();
+    saveDevFrames(); invalidateDevImgs(skinId);
+    if (devCurrentSkin && devCurrentSkin.id === skinId) renderDevDetail(devCurrentSkin);
+  }
+  function deleteDevCharacter(skin) {
+    const i = SKINS.indexOf(skin);
+    if (i >= 0) SKINS.splice(i, 1);
+    devSkins.added = devSkins.added.filter(s => s.id !== skin.id);
+    delete devSkins.renames[skin.id];
+    delete devFrames[skin.id];
+    invalidateDevImgs(skin.id);
+    saveDevSkins(); saveDevFrames();
+    if (currentSkin && currentSkin.id === skin.id) applySkin(SKINS[0].id);
+    if (duelP1Skin && duelP1Skin.id === skin.id) duelP1Skin = null;
+    if (duelP2Skin && duelP2Skin.id === skin.id) duelP2Skin = null;
+    try { renderSkinGrid(); } catch (e) {}
+    renderDevGrid(); showDevSection('browser');
   }
   function customDevFrame(skinId, pose, dir, idx) {
     const list = devFrames[skinId]?.[pose]?.[dir];
@@ -4282,24 +4306,31 @@
     return { pose: 'jump', idx: JUMP_IDX[hk] ?? 0 };
   }
   // Resolves the frame to draw for an HD rig: a developer-uploaded frame when one exists, else the procedural art.
-  function hdFrameFor(skin, hk, stage, left, dashing, shieldPhase, now) {
+  function devListLen(skinId, pose, dir) { return devFrames[skinId]?.[pose]?.[dir]?.length || 0; }
+  function hdFrameFor(skin, hk, stage, left, dashing, shieldPhase, now, walkPhase) {
     const dir = left ? 'left' : 'right';
     if (shieldPhase != null && shieldPhase >= 0) {
       const sh = customDevFrame(skin?.id, 'shield', dir, Math.floor(shieldPhase * 8));
       if (sh && sh.complete && sh.naturalWidth) return sh;
     }
     const r = hdPoseOf(hk, stage, dashing);
-    const img = customDevFrame(skin?.id, r.pose, dir, r.idx);
+    let idx = r.idx;
+    // With a custom frame list, the cycle length follows the list so developers can add/remove frames freely.
+    const L = devListLen(skin?.id, r.pose, dir);
+    if (L && walkPhase != null && (r.pose === 'walk' || r.pose === 'sprint' || r.pose === 'dash')) {
+      idx = Math.floor(walkPhase / (r.pose === 'walk' ? 6 : 5) * L) % L;
+    }
+    const img = customDevFrame(skin?.id, r.pose, dir, idx);
     if (img && img.complete && img.naturalWidth) return img;
     return heroFrame(hk, stage, left);
   }
   // Same idea for the classic 32x32 sprite pipeline.
-  function devSpriteFor(skin, facing, attacking, pose, sprinting, landing) {
+  function devSpriteFor(skin, facing, attacking, pose, sprinting, landing, walkPhase) {
     if (!skin || skin.hd) return null;
     const dir = facing === 'left' ? 'left' : 'right';
     if (attacking) return pose ? customDevFrame(skin.id, 'jumpatk', dir, JUMP_IDX[pose.id] ?? 0) : customDevFrame(skin.id, 'attack', dir, 0);
     if (pose) {
-      if (pose.id[0] === 'w') return customDevFrame(skin.id, sprinting ? 'sprint' : 'walk', dir, +pose.id.slice(1));
+      if (pose.id[0] === 'w') return customDevFrame(skin.id, sprinting ? 'sprint' : 'walk', dir, walkPhase != null ? Math.floor(walkPhase) : +pose.id.slice(1));
       return customDevFrame(skin.id, 'jump', dir, JUMP_IDX[pose.id] ?? 0);
     }
     return landing ? customDevFrame(skin.id, 'jump', dir, 3) : customDevFrame(skin.id, 'idle', dir, 0);
@@ -4349,7 +4380,7 @@
     if (e.code === 'Enter') {
       if (document.activeElement === $('devPass')) { tryDevLogin(); e.stopImmediatePropagation(); }
       else e.stopImmediatePropagation();
-    } else if (e.code === 'Escape') e.stopImmediatePropagation();
+    } else if (e.code === 'Escape') { closeDevMenu(); e.stopImmediatePropagation(); }
     else e.stopImmediatePropagation();
   }, true);
   function renderDevGrid() {
@@ -4360,6 +4391,14 @@
       const nm = document.createElement('b'); nm.textContent = skin.name[language] || skin.name.ar;
       card.append(cv, nm);
       card.addEventListener('click', () => renderDevDetail(skin));
+      const del = document.createElement('button'); del.className = 'dev-frame-x'; del.textContent = '🗑'; del.title = 'حذف الشخصية بالكامل';
+      del.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if (SKINS.length <= 1) { window.alert('يجب أن تبقى شخصية واحدة على الأقل في اللعبة.'); return; }
+        if (!window.confirm('حذف الشخصية "' + (skin.name.ar || skin.name.en) + '" بالكامل مع كل فريماتها المخصصة؟')) return;
+        deleteDevCharacter(skin);
+      });
+      card.appendChild(del);
       host.appendChild(card);
       try { drawIdleSprite(cv, skin, 2.4, 64, 64); } catch (err) {}
     });
@@ -4403,6 +4442,7 @@
     }
   }
   function renderDevDetail(skin) {
+    devCurrentSkin = skin;
     const host = $('devDetail'); host.innerHTML = '';
     showDevSection('detail');
     const head = document.createElement('div'); head.className = 'dev-pose-head';
@@ -4418,7 +4458,7 @@
     nameRow.append(lbl, inp, save);
     host.appendChild(nameRow);
     const hint = document.createElement('p'); hint.className = 'dev-note';
-    hint.textContent = 'اضغط على أي فريم لاستبداله بصورة من جهازك، أو + لإضافة فريم جديد. الفريمات المخصصة بإطار ذهبي، و✕ يحذفها.';
+    hint.textContent = 'اضغط على أي فريم لتغييره بصورة من جهازك (حتى الفريمات الأصلية)، 🗑 يحذف الفريم المخصص، + يضيف فريماً جديداً للوضع. الفريمات المخصصة بإطار ذهبي.';
     host.appendChild(hint);
     const store = devFrames[skin.id] || {};
     DEV_POSES.forEach(pose => {
@@ -4438,14 +4478,19 @@
         const customLen = store[pose.id]?.[dir]?.length || 0;
         const count = Math.max(pose.count, customLen);
         for (let i = 0; i < count; i++) {
-          const isCustom = i < customLen;
+          const isCustom = i < customLen && !!store[pose.id]?.[dir]?.[i];
           const fr = document.createElement('div'); fr.className = 'dev-frame' + (isCustom ? ' custom' : '');
           const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
           const lab = document.createElement('small'); lab.textContent = 'فريم ' + (i + 1) + (isCustom ? ' (مخصص)' : '');
           fr.append(cv, lab);
+          fr.title = 'اضغط لتغيير هذا الفريم بصورة من جهازك';
           if (isCustom) {
-            const x = document.createElement('button'); x.className = 'dev-frame-x'; x.textContent = '✕'; x.title = 'حذف هذا الفريم المخصص';
-            x.addEventListener('click', ev => { ev.stopPropagation(); devFrames[skin.id][pose.id][dir].splice(i, 1); saveDevFrames(); invalidateDevImgs(skin.id); renderDevDetail(skin); });
+            const x = document.createElement('button'); x.className = 'dev-frame-x'; x.textContent = '🗑'; x.title = 'حذف هذا الفريم المخصص';
+            x.addEventListener('click', ev => {
+              ev.stopPropagation();
+              if (!window.confirm('حذف الفريم رقم ' + (i + 1) + ' من وضع "' + pose.ar + '"؟')) return;
+              deleteDevFrame(skin.id, pose.id, dir, i);
+            });
             fr.appendChild(x);
           }
           fr.addEventListener('click', () => { devPendingPick = { skinId: skin.id, pose: pose.id, dir, idx: i }; $('devFile').click(); });
@@ -4471,8 +4516,8 @@
       devFrames[pick.skinId][pick.pose] = devFrames[pick.skinId][pick.pose] || {};
       devFrames[pick.skinId][pick.pose][pick.dir] = devFrames[pick.skinId][pick.pose][pick.dir] || [];
       const list = devFrames[pick.skinId][pick.pose][pick.dir];
-      if (pick.idx == null || pick.idx >= list.length) list.push(reader.result);
-      else list[pick.idx] = reader.result;
+      if (pick.idx == null) list.push(reader.result);
+      else { while (list.length < pick.idx) list.push(null); list[pick.idx] = reader.result; }
       saveDevFrames();
       invalidateDevImgs(pick.skinId);
       const skin = SKINS.find(s => s.id === pick.skinId);
