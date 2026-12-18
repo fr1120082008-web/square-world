@@ -3304,9 +3304,10 @@
       if (heroCache.size > 300) heroCache.delete(heroCache.keys().next().value);
       heroCache.set(ck, m); return m;
     }
-    // HQ render: the vector art is sampled onto a 3x denser pixel grid (192x192) so the
-    // figure keeps its crisp pixel style while gaining 9x more detail than the old 64x64.
-    const Q = 3, S = 4, G = 64 * Q, big = mkCanvas(G * S, G * S), bg = big.getContext('2d', { willReadFrequently: true });
+    // Ultra-HQ render: the vector art is sampled onto a 16x denser pixel grid (1024x1024)
+    // drawn on a 2048x2048 canvas, then stored at 256x256 — 2x the display size — so the
+    // figure is razor sharp while the frame cache stays memory-friendly.
+    const Q = 16, S = 2, G = 64 * Q, big = mkCanvas(G * S, G * S), bg = big.getContext('2d', { willReadFrequently: true });
     bg.scale(S * Q, S * Q);
     const info = rig === 'block' ? blockDraw(bg, blockPose(key), stage)
       : rig === 'skeleton' ? skeletonDraw(bg, heroPose(key), stage)
@@ -3327,8 +3328,10 @@
       og.beginPath(); og.arc(info.hand[0], info.hand[1], info.r || 15, a0 + .1, a1 - .1); og.stroke();
       og.restore();
     }
+    const store = mkCanvas(256, 256), sg = store.getContext('2d');
+    sg.imageSmoothingEnabled = true; sg.drawImage(out, 0, 0, 256, 256);
     if (heroCache.size > 300) heroCache.delete(heroCache.keys().next().value);
-    heroCache.set(ck, out); return out;
+    heroCache.set(ck, store); return store;
   }
   // pose key for the game / preview from the same state values the old sprite code uses
   function heroKey(grounded, vy, landing, walkPhase, sprinting) {
@@ -3523,7 +3526,17 @@
     currentSkin = skin;
     rigKind = skin.rig || 'hero';
     updateWeaponIcon(skin);
-    if (skin.hd) setTimeout(() => { ['idle', 'up', 'apex', 'fall', 'land'].forEach(k => heroFrame(k, -1, false)); for (let i = 0; i < 8; i++) { heroFrame('walk' + i, -1, false); heroFrame('run' + i, -1, false); } }, 0);
+    if (skin.hd) {
+      const warm = ['idle', 'up', 'apex', 'fall', 'land'];
+      for (let i = 0; i < 8; i++) { warm.push('walk' + i, 'run' + i); }
+      let wi = 0;
+      const warmStep = () => {
+        if (rigKind !== (skin.rig || 'hero') || wi >= warm.length) return;
+        heroFrame(warm[wi++], -1, false);
+        setTimeout(warmStep, 0);
+      };
+      setTimeout(warmStep, 0);
+    }
     try { localStorage.setItem('tileWorldSkin', skin.id); } catch (e) {}
   }
 
