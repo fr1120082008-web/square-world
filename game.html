@@ -486,7 +486,7 @@
     ninja:      { type: 'smoke',  colors: ['#9fb8c8', '#7d98a8', '#e8f4ff'] },
     darkKnight: { type: 'flames', colors: ['#9a57db', '#5b2f93', '#b78cff'] },
     skeleton:   { type: 'bones',  colors: ['#eae6d6', '#c9c4b0', '#ffffff'] },
-    wizard:     { type: 'arcane', colors: ['#6ff2c8', '#e8b84a', '#b78cff'] }
+    wizard:     { type: 'arcane', colors: ['#b06cff', '#e8b84a', '#7a3fd0'] }
   };
   function spawnDeathFx(skinId, x, feetY, now) {
     const cfg = DEATH_FX[skinId] || DEATH_FX.original;
@@ -2705,8 +2705,8 @@
 
     if (!duelMode) drawHazards(true);
     // ---- attack VFX: crescent slash + sparks ----
-    const fxGlow = currentSkin.weapon === 'katana' ? '95,253,224' : currentSkin.weapon === 'darkSword' ? '154,87,219'
-      : currentSkin.weapon === 'boneClub' ? '126,240,212' : currentSkin.weapon === 'staff' ? '111,242,200' : '255,255,255';
+    const fxGlow = currentSkin.weapon === 'katana' ? '77,163,255' : currentSkin.weapon === 'darkSword' ? '154,87,219'
+      : currentSkin.weapon === 'boneSword' ? '169,92,255' : currentSkin.weapon === 'staff' ? '176,108,255' : '255,255,255';
     if (animTime < slashFxUntil) {
       const t = 1 - (slashFxUntil - animTime) / 240;
       const cx = px + player.w / 2, cy = player.y + player.h * .45;
@@ -2818,27 +2818,28 @@
   // The figure is drawn as vector shapes at 4x, then point-sampled to a crisp 64x64 pixel grid.
   // Pose and strike stage are independent inputs, so walk / run / jump / land can each be combined with a strike.
   const HC = {
-    ol: '#0e0a12', hair: '#6b3030', hairL: '#97524e', hairD: '#46202a', skin: '#f9cba5', skinD: '#e0a380', blush: '#f08f84',
+    ol: '#0e0a12', hair: '#b8322a', hairL: '#d8503c', hairD: '#6e1d18', skin: '#f6cda6', skinD: '#e0a380', blush: '#f08f84',
     blk: '#1d1822', blkL: '#332b3c', red: '#e4161e', redD: '#a30c16', pant: '#1b1822', pantF: '#12101a',
-    shoeW: '#f6f2f4', shoeR: '#d9202a', sole: '#b4b0c0', axeH: '#b9b4cc', axeL: '#eae6f6', axeD: '#7f7a98', handle: '#8c5630'
+    shoeW: '#f6f2f4', shoeR: '#d9202a', sole: '#b4b0c0', axeH: '#c3bed2', axeL: '#eae6f6', axeD: '#7f7a98', handle: '#8c5630',
+    glow: '#ff5a4a'
   };
-  // NINJA palette: same rig, new identity — masked hood, flowing headband, teal accents.
+  // ICE NINJA: spiky white hair, metal-plated blue headband, dark mask, blue scarf and accents.
   const NINJA_C = {
-    ol: '#04060c', hair: '#12182a', hairL: '#1f2942', hairD: '#0a0e1a', skin: '#f2c294', skinD: '#d99f70', blush: '#f08f84',
-    blk: '#1a2133', blkL: '#2a3550', red: '#2ee6c8', redD: '#12a58f', pant: '#141a2a', pantF: '#0c101c',
-    shoeW: '#252d42', shoeR: '#2ee6c8', sole: '#3b465e', axeH: '#cfdcec', axeL: '#eafff8', axeD: '#7fa2b8', handle: '#232838',
-    masked: true, weapon: 'katana', glow: '#5ffde0'
+    ol: '#04060c', hair: '#dfe8f0', hairL: '#ffffff', hairD: '#a9b8c4', skin: '#f2c294', skinD: '#d99f70', blush: '#f08f84',
+    blk: '#181f30', blkL: '#2a3550', red: '#3d9bff', redD: '#1f6fd0', pant: '#131926', pantF: '#0b0f1a',
+    shoeW: '#e8eef4', shoeR: '#3d9bff', sole: '#8fa2b8', axeH: '#cfdcec', axeL: '#eafff8', axeD: '#7fa2b8', handle: '#232838',
+    masked: true, backBlade: true, scarf: true, maskC: '#141b2a', weapon: 'katana', glow: '#4da3ff'
   };
-  // Dark Knight: black plate armor, small horned helmet, purple cape and a purple-edged black sword.
+  // DARK KNIGHT: no helmet — spiky black hair, glowing purple eyes, long black coat, dark katana.
   const DARK_KNIGHT_C = {
-    ol: '#080710', hair: '#090812', hairL: '#15101f', hairD: '#050409', skin: '#d9b9ad', skinD: '#b78f82', blush: '#8f6a78',
-    blk: '#111219', blkL: '#272532', red: '#6f35a5', redD: '#3d1d65', pant: '#17151f', pantF: '#0d0c13',
-    shoeW: '#1a1922', shoeR: '#5c2d80', sole: '#09080d', axeH: '#181820', axeL: '#7d48ad', axeD: '#050507', handle: '#0a0910',
-    masked: false, helmet: true, cape: true, weapon: 'darkSword', glow: '#9a57db'
+    ol: '#080710', hair: '#16121f', hairL: '#2b2340', hairD: '#0a0812', skin: '#e3c8c2', skinD: '#c2a09a', blush: '#a08090',
+    blk: '#100f18', blkL: '#232032', red: '#a95cff', redD: '#5b2f93', pant: '#121019', pantF: '#0b0a10',
+    shoeW: '#191723', shoeR: '#3d2a5c', sole: '#09080d', axeH: '#1c1a26', axeL: '#7d48ad', axeD: '#050507', handle: '#0a0910',
+    coat: true, backBlade: true, eyeGlow: '#b57bff', weapon: 'darkSword', glow: '#a95cff'
   };
   const RIG_PALS = { hero: HC, ninja: NINJA_C, darkKnight: DARK_KNIGHT_C, block: HC,
-    skeleton: { glow: '#7ef0d4', weapon: 'boneClub' },
-    wizard:   { glow: '#6ff2c8', weapon: 'staff' } };
+    skeleton: { glow: '#a95cff', weapon: 'boneSword' },
+    wizard:   { glow: '#b06cff', weapon: 'staff' } };
   let curRig = 'hero';
   const HERO_ATK = [   // strike stages: axe angle (deg), hand position relative to the shoulder, body lean
     { th: -135, h: [-3, -9], lean: -1.6 }, { th: -70, h: [4, -10], lean: 0.4 },
@@ -2882,7 +2883,8 @@
     const C = RIG_PALS[curRig] || HC, A = stage >= 0 ? HERO_ATK[stage] : null;
     let lean = P.lean + (A ? A.lean : 0), th = P.th, aF = P.aF, aB = P.aB;
     if (A) { th = A.th; aF = A.h; aB = [-5, 5]; }
-    const hip = 43 + P.bob, sh = [31 + lean, 33 + P.bob], hd = [34 + lean + P.head[0], 22 + P.bob + P.head[1]];
+    const hip = 43 + P.bob, sh = [31 + lean, 33 + P.bob], hd = [34 + lean + P.head[0], 21.5 + P.bob + P.head[1]];
+    const fx = P.flow[0], fy = P.flow[1];
     const poly = (pts, fill, ol) => {
       g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
       g.fillStyle = fill; g.fill(); if (ol) { g.lineWidth = 1.2; g.lineJoin = 'round'; g.strokeStyle = ol; g.stroke(); }
@@ -2899,121 +2901,143 @@
       poly([[e[0] - 3.4, e[1] - 1.8], [e[0] + 1.8, e[1] - 1.8], [e[0] + 5.4, e[1] + .4], [e[0] + 5.8, e[1] + 2.6], [e[0] - 3.4, e[1] + 2.6]], C.shoeW, C.ol);
       poly([[e[0] - 3.2, e[1] - 1.6], [e[0] + 1.7, e[1] - 1.6], [e[0] + 3.6, e[1] - .2], [e[0] - 3.2, e[1] + .4]], C.shoeR);
       g.fillStyle = C.sole; g.fillRect(e[0] - 3.2, e[1] + 1.8, 8.8, .8);
-      dot(e[0] - 1.8, e[1] - .6, .5, C.axeL);
     };
     const arm = (to, col) => {
       const [k, e] = heroIK(sh, [sh[0] + to[0], sh[1] + to[1]], 5, 5, 1);
       limb([sh, k, e], 4, col);
-      dot(k[0], k[1], 1, C.blkL);
       return e;
     };
-    // Dark Knight cape: layered purple cloth snapping in the wind with the flow vector
-    if (C.cape) {
-      const fx = P.flow[0], fy = P.flow[1];
-      poly([[26 + lean, 32 + P.bob], [18 - fx, 36 + P.bob + fy], [15 - fx * 1.5, 44 + P.bob + fy * .8], [19 - fx, 51 + P.bob], [27 + lean * .3, 45 + P.bob]], C.redD, C.ol);
-      poly([[21 - fx, 37 + P.bob + fy], [16 - fx * 1.5, 44 + P.bob + fy * .8], [20 - fx, 48.5 + P.bob], [24 - fx * .4, 43 + P.bob]], C.red, C.ol);
+    // ---- Dark Knight: high collar and a long black coat snapping in the wind ----
+    if (C.coat) {
+      poly([[hd[0] - 9.4, hd[1] + 7], [hd[0] - 7, hd[1] - 1], [hd[0] + 1, hd[1] - 2.6], [hd[0] - 3, hd[1] + 8]], C.blk, C.ol);
+      poly([[25.4 + lean, 33 + P.bob], [16.5 - fx * 1.3, 39.5 + P.bob + fy], [12.5 - fx * 2, 52 + P.bob + fy * 1.3], [18.5 - fx * .8, 47.5 + P.bob + fy * .4], [21.5 - fx * .4, 40 + P.bob]], C.blk, C.ol);
+      poly([[24 + lean, 35 + P.bob], [18.5 - fx, 41 + P.bob + fy], [16 - fx * 1.4, 50 + P.bob + fy * .8]], C.redD);
     }
-    // back arm + back leg
-    const eb = arm(aB, C.blk); dot(eb[0], eb[1], 2.1, C.skin);
+    // ---- sword hilt peeking over the shoulder (ninja + knight) ----
+    if (C.backBlade) {
+      g.save(); g.translate(hd[0] - 8.2, hd[1] - 9); g.rotate(-.72);
+      g.fillStyle = C.ol; g.fillRect(-1.5, -7.5, 3, 8.5);
+      g.fillStyle = C.handle; g.fillRect(-1, -6.8, 2, 7.2);
+      g.fillStyle = C.axeD; g.fillRect(-3.2, .6, 6.4, 2);
+      g.restore();
+    }
+    // ---- back arm + back leg ----
+    const eb = arm(aB, C.blk); dot(eb[0], eb[1], 2, C.pantF);
     leg(30.6, P.fB, C.pantF);
-    // torso: tapered jacket with side shade, chest strap and studded belt
-    poly([[25.6 + lean, 31.4 + P.bob], [38.2 + lean, 31.4 + P.bob], [39 + lean * .3, 45.2 + P.bob], [26.2 + lean * .3, 45.2 + P.bob]], C.blk, C.ol);
-    poly([[36.6 + lean, 31.4 + P.bob], [38.2 + lean, 31.4 + P.bob], [39 + lean * .3, 45.2 + P.bob], [37 + lean * .3, 45.2 + P.bob]], C.pantF);
-    poly([[26 + lean * .5, 32.4 + P.bob], [28 + lean * .5, 32.2 + P.bob], [36.6 + lean * .4, 44 + P.bob], [34.8 + lean * .4, 44.4 + P.bob]], C.blkL);
-    g.fillStyle = C.pantF; g.fillRect(26.4 + lean * .3, 43.4 + P.bob, 12.6, 1.9);
-    g.fillStyle = C.axeH; g.fillRect(31.4 + lean * .4, 43.1 + P.bob, 2.4, 2.5);
-    dot(32.6 + lean * .4, 44.35 + P.bob, .5, C.axeL);
-    poly([[27.6 + lean, 31.8 + P.bob], [29.4 + lean, 31.6 + P.bob], [37.4 + lean * .4, 43.6 + P.bob], [35.6 + lean * .4, 43.9 + P.bob]], C.redD);
-    dot(28.6 + lean, 32.3 + P.bob, .5, C.axeL); dot(36.4 + lean * .4, 43.3 + P.bob, .5, C.axeL);
-    // collar
-    poly([[25 + lean, 34.8 + P.bob], [25.8 + lean, 29.6 + P.bob], [30 + lean, 27.4 + P.bob], [35.2 + lean, 28.8 + P.bob], [34.4 + lean, 32.6 + P.bob], [29 + lean, 33.2 + P.bob]], C.blk, C.red);
-    // scarf for bare faces: neck band + streaming tail
-    if (!C.masked && !C.helmet) {
-      poly([[25.4 + lean, 33.4 + P.bob], [34.8 + lean, 33 + P.bob], [34.2 + lean, 35.6 + P.bob], [25.8 + lean, 36 + P.bob]], C.red, C.ol);
-      const sfx = P.flow[0], sfy = P.flow[1];
-      poly([[26 + lean, 34.6 + P.bob], [20 + sfx, 38 + P.bob + sfy], [15 + sfx * 1.5, 42 + P.bob + sfy * 1.4], [21 + sfx, 40 + P.bob + sfy * .6]], C.red, C.ol);
-    }
-    // front leg
-    leg(33.2, P.fF, C.pant);
-    // head + ear
-    ell(hd[0] - 7.6, hd[1] + 2, 2.1, 2.5, C.skinD, C.ol);
-    ell(hd[0], hd[1], 9.4, 8.7, C.skin, C.ol);
-    if (C.helmet) {
-      // knight: great helm, tall horns with red tips, T visor, glowing eye slit, pauldrons
-      ell(hd[0], hd[1] - 1, 10, 9.4, C.blk, C.ol);
-      poly([[hd[0] - 8, hd[1] - 6.6], [hd[0] - 13 - P.flow[0] * .5, hd[1] - 12], [hd[0] - 8.6, hd[1] - 4.2]], C.blkL, C.ol);
-      poly([[hd[0] + 8, hd[1] - 6.6], [hd[0] + 13 + P.flow[0] * .5, hd[1] - 12], [hd[0] + 8.6, hd[1] - 4.2]], C.blkL, C.ol);
-      poly([[hd[0] - 13 - P.flow[0] * .5, hd[1] - 12], [hd[0] - 11 - P.flow[0] * .5, hd[1] - 13.6], [hd[0] - 8.4, hd[1] - 11.4]], C.red);
-      poly([[hd[0] + 13 + P.flow[0] * .5, hd[1] - 12], [hd[0] + 11 + P.flow[0] * .5, hd[1] - 13.6], [hd[0] + 8.4, hd[1] - 11.4]], C.red);
-      g.fillStyle = C.axeD;
-      g.beginPath(); g.moveTo(hd[0] - 7.4, hd[1] + .6); g.lineTo(hd[0] + 7.4, hd[1] + .6); g.lineTo(hd[0] + 5.6, hd[1] + 7.6); g.lineTo(hd[0] - 5.6, hd[1] + 7.6); g.closePath(); g.fill();
-      g.fillStyle = C.blkL; g.fillRect(hd[0] - 1, hd[1] - 8.6, 2, 9);
-      g.fillStyle = C.red; g.fillRect(hd[0] - 6.8, hd[1] - 2.2, 13.6, 1.7);
-      poly([[hd[0] - 6.4, hd[1] - 2], [hd[0] - 2.2, hd[1] - 1.2], [hd[0] - 2.4, hd[1] - .1], [hd[0] - 6.4, hd[1] - .7]], C.glow);
-      poly([[hd[0] + 2.2, hd[1] - 1.2], [hd[0] + 6.4, hd[1] - 2], [hd[0] + 6.4, hd[1] - .7], [hd[0] + 2.4, hd[1] - .1]], C.glow);
-      ell(sh[0] - 1, sh[1] - 2.5, 4.6, 3.4, C.blk, C.ol); ell(sh[0] + 6.5, sh[1] - 2.5, 4.4, 3.2, C.blk, C.ol);
-      dot(sh[0] - 1, sh[1] - 3.4, .8, C.axeH); dot(sh[0] + 6.5, sh[1] - 3.4, .8, C.axeH);
-    } else if (C.masked) {
-      // ninja: hood shell, angled glowing eyes, cloth mask with fold, brow shadow
-      ell(hd[0], hd[1] - .5, 9.8, 9, C.blk, C.ol);
-      ell(hd[0] + 3.2, hd[1] + .4, 6.4, 6, C.skin);
-      g.strokeStyle = C.ol; g.lineWidth = 1.2; g.stroke();
-      g.fillStyle = C.blk; g.beginPath(); g.ellipse(hd[0] + 2.4, hd[1] + 4.6, 7.6, 4.6, 0, 0, Math.PI * 2); g.fill();
-      poly([[hd[0] + 2.2, hd[1] - .8], [hd[0] + 6.6, hd[1] + .2], [hd[0] + 6.4, hd[1] + 1.4], [hd[0] + 2, hd[1] + .5]], C.glow);
-      poly([[hd[0] - 1.6, hd[1] + .1], [hd[0] + .6, hd[1] + .8], [hd[0] + .4, hd[1] + 1.7], [hd[0] - 1.7, hd[1] + 1.1]], C.glow);
-      poly([[hd[0] + 1.8, hd[1] - 1.6], [hd[0] + 6.8, hd[1] - .4], [hd[0] + 6.8, hd[1] + .2], [hd[0] + 1.8, hd[1] - 1]], C.blk);
+    // ---- torso ----
+    poly([[26 + lean, 31 + P.bob], [38 + lean, 31 + P.bob], [39 + lean * .3, 44.6 + P.bob], [25.6 + lean * .3, 44.6 + P.bob]], C.blk, C.ol);
+    poly([[35.8 + lean, 31 + P.bob], [38 + lean, 31 + P.bob], [39 + lean * .3, 44.6 + P.bob], [36.4 + lean * .3, 44.6 + P.bob]], C.pantF);
+    if (C.coat) {
+      poly([[27 + lean * .5, 31.6 + P.bob], [29 + lean * .5, 31.4 + P.bob], [27.6 + lean * .3, 44 + P.bob], [25.8 + lean * .3, 44 + P.bob]], C.blkL);
+      poly([[31 + lean * .4, 31.4 + P.bob], [33 + lean * .4, 31.4 + P.bob], [32.4 + lean * .3, 44.6 + P.bob], [30.6 + lean * .3, 44.6 + P.bob]], C.pantF);
+      poly([[32.8 + lean * .3, 31.4 + P.bob], [33.8 + lean * .3, 31.4 + P.bob], [33.4 + lean * .3, 44.6 + P.bob], [32.6 + lean * .3, 44.6 + P.bob]], C.redD);
+      g.fillStyle = C.axeD; g.fillRect(27 + lean * .3, 40.4 + P.bob, 11.6, 1.7);
+      g.fillStyle = C.red; g.fillRect(31.6 + lean * .3, 40.1 + P.bob, 2.2, 2.3);
     } else {
-      // hero face: cheek shade, sparkling eye, brow, smile, blush
-      g.fillStyle = C.skinD; g.beginPath(); g.ellipse(hd[0] - 1.6, hd[1] + 3.6, 7.6, 4.9, 0, .12, Math.PI - .45); g.fill();
-      ell(hd[0] + 5.1, hd[1] + 4.6, 2.3, 1.1, C.blush);
-      ell(hd[0] + 5.3, hd[1] + 1.6, 1.6, 2.7, C.ol); dot(hd[0] + 4.8, hd[1] + .5, .75, '#fff');
-      dot(hd[0] + 5.6, hd[1] + 2.4, .45, '#fff');
-      g.fillStyle = C.ol; g.fillRect(hd[0] + 5.5, hd[1] + 6.6, 2.3, .8);
-      g.fillStyle = C.hairD; g.fillRect(hd[0] + 3.9, hd[1] - .4, 3.4, .9);
+      poly([[26.4 + lean * .5, 32.4 + P.bob], [28.4 + lean * .5, 32.2 + P.bob], [36.6 + lean * .4, 43.6 + P.bob], [34.8 + lean * .4, 44 + P.bob]], C.blkL);
+      if (curRig === 'ninja') {
+        poly([[27.4 + lean, 31.8 + P.bob], [29.2 + lean, 31.6 + P.bob], [37 + lean * .4, 43.4 + P.bob], [35.2 + lean * .4, 43.7 + P.bob]], C.redD);
+        dot(28.4 + lean, 32.2 + P.bob, .55, C.axeL); dot(36 + lean * .4, 43.2 + P.bob, .55, C.axeL);
+        ell(sh[0] + 6.4, sh[1] + .4, 3.6, 3, C.red, C.ol);   // blue shoulder guard
+        dot(sh[0] + 6.4, sh[1] - .6, .7, C.axeL);
+      } else {
+        g.fillStyle = C.redD; g.fillRect(26.6 + lean * .3, 40.8 + P.bob, 11.8, 2.2);   // red sash
+        g.fillStyle = C.red; g.fillRect(30.8 + lean * .4, 40.6 + P.bob, 3.4, 2.6);
+        dot(32.5 + lean * .4, 41.9 + P.bob, .55, '#ffd9b0');
+        g.fillStyle = C.pantF; g.fillRect(26.2 + lean * .3, 43.2 + P.bob, 12.4, 1.5);
+      }
+      poly([[25.4 + lean, 34.6 + P.bob], [26.2 + lean, 29.8 + P.bob], [30.4 + lean, 27.8 + P.bob], [35.2 + lean, 29 + P.bob], [34.4 + lean, 32.4 + P.bob], [29.4 + lean, 33 + P.bob]], C.blk, C.ol);
     }
-    // hair / headband
-    const fx = P.flow[0], fy = P.flow[1], hp = pts => pts.map(([x, y, t]) => [hd[0] + x + (t ? fx * t : 0), hd[1] + y + (t ? fy * t : 0)]);
+    // ---- scarf (red warrior + ice ninja): neck wrap and a long streaming tail ----
+    if (C.scarf) {
+      poly([[25.6 + lean, 33 + P.bob], [34.6 + lean, 32.6 + P.bob], [34 + lean, 35.4 + P.bob], [26 + lean, 35.8 + P.bob]], C.red, C.ol);
+      poly([[25.8 + lean, 34.2 + P.bob], [19.5 + fx, 37.5 + P.bob + fy], [14.5 + fx * 1.6, 41.5 + P.bob + fy * 1.4], [20.5 + fx, 39.5 + P.bob + fy * .6]], C.red, C.ol);
+      poly([[26.4 + lean, 35 + P.bob], [21 + fx, 39 + P.bob + fy], [17 + fx * 1.4, 44.5 + P.bob + fy * 1.2]], C.redD);
+    }
+    // ---- front leg ----
+    leg(33.2, P.fF, C.pant);
+    // ---- head ----
+    ell(hd[0] - 8, hd[1] + 2.2, 2.2, 2.6, C.skinD, C.ol);
+    ell(hd[0], hd[1], 10, 9.4, C.skin, C.ol);
     if (C.masked) {
-      // headband with metal plate + twin streaming tails
-      g.fillStyle = C.red;
-      g.beginPath(); g.ellipse(hd[0] + .6, hd[1] - 3.6, 9.5, 4.7, -.1, Math.PI * .98, Math.PI * 2.14); g.fill();
-      g.fillRect(hd[0] - 9.2, hd[1] - 5.6, 19.2, 3.1);
-      g.strokeStyle = C.ol; g.lineWidth = 1.1; g.stroke();
-      poly(hp([[-8, -3.6], [-16 - fx, -1.4 + fy * .5, 1], [-14 - fx * .6, 4.4 + fy, .55], [-7, -.5]]), C.red, C.ol);
-      poly(hp([[-6.8, -1.6], [-13 - fx, 5.2 + fy * .8, .85], [-9.4, 6.8 + fy * .5, .45], [-5.2, .4]]), C.redD, C.ol);
-      poly([[hd[0] + 3, hd[1] - 6.4], [hd[0] + 7.8, hd[1] - 5.6], [hd[0] + 7.8, hd[1] - 2.6], [hd[0] + 3, hd[1] - 2.2]], C.axeH, C.ol);
-      dot(hd[0] + 5.4, hd[1] - 4.5, .9, C.axeD);
-    } else if (!C.helmet) {
-      const spikes = [
-        [[-9.2, -4.6], [-16.4, -9.4, 1], [-8.2, -9.8]], [[-10.2, .4], [-17, -1.2, 1], [-10.2, -3.6]],
-        [[-9, 4.4], [-14.6, 6.8, 1], [-8.2, .2]], [[-8.2, -10.6], [-11.4, -17, .8], [-3, -12.8]],
-        [[-3, -12.8], [-1, -19.4, .6], [4.2, -13.4]], [[4.2, -13.4], [7.6, -19, .5], [9.8, -10.8]],
-        [[9.8, -10.8], [14.8, -11.2, .3], [11.8, -4.8]]
-      ];
-      spikes.forEach(s2 => poly(hp(s2), C.hair, C.ol));
-      poly(hp([[-10.8, 3.2], [-11.6, -6.2], [-8, -12.2], [-2, -14.4], [5.2, -14.8], [10.6, -11.6], [11.8, -5], [10.2, -2.6], [7.6, -5.8], [4, -3.4], [.6, -6.4], [-2.8, -2.6], [-5.8, 2], [-7.6, 6.6]]), C.hair, C.ol);
-      poly(hp([[6.2, -9.8], [13, -5.4], [13.4, -2.8], [9.4, -5]]), C.hair, C.ol);
-      poly(hp([[1, -8.8], [8.2, -4.6], [6.6, -2.2], [1.4, -4.4]]), C.hair, C.ol);
-      poly(hp([[-3.2, -12.4], [3.2, -13.4], [5.6, -9.6], [.4, -9.2]]), C.hairL);
-      poly(hp([[-9.6, -6.2], [-6.2, -8.8], [-6.6, -3.2]]), C.hairL);
-      poly(hp([[-10.2, 1.8], [-6.8, 1.4], [-7.8, 5.6]]), C.hairD);
-      poly(hp([[3.2, -11.2], [8.6, -9.6], [9.6, -6.4], [4.8, -7.2]]), C.hairL);
-      g.fillStyle = C.hairD; g.fillRect(hd[0] + 3.7, hd[1] - 3.9, 4.1, 1);
+      // ice ninja: eye slit with a sharp eye and brow, dark mask over the mouth
+      ell(hd[0] + 3.4, hd[1] + .4, 6.8, 6.4, C.skin);
+      g.strokeStyle = C.ol; g.lineWidth = 1.2; g.stroke();
+      g.fillStyle = C.maskC; g.beginPath(); g.ellipse(hd[0] + 2.8, hd[1] + 5.6, 8, 4.9, 0, 0, Math.PI * 2); g.fill();
+      dot(hd[0] + 5.4, hd[1] + .2, 1.05, '#10151c');
+      poly([[hd[0] + 3.6, hd[1] - 1.9], [hd[0] + 7.2, hd[1] - .7], [hd[0] + 7.2, hd[1] + .1], [hd[0] + 3.6, hd[1] - 1.1]], C.maskC);
+    } else if (C.eyeGlow) {
+      // dark knight: pale face, glowing purple eyes, confident smirk
+      dot(hd[0] + 2.6, hd[1] + .3, 1.9, '#0c0a14'); dot(hd[0] + 6.4, hd[1] + .2, 1.7, '#0c0a14');
+      dot(hd[0] + 2.6, hd[1] + .3, 1.05, C.eyeGlow); dot(hd[0] + 6.4, hd[1] + .2, .9, C.eyeGlow);
+      g.strokeStyle = C.ol; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(hd[0] + 4.2, hd[1] + 5.6); g.lineTo(hd[0] + 7.4, hd[1] + 4.6); g.stroke();
+    } else {
+      // red warrior: sharp eye under the bangs, small mouth, blush
+      g.fillStyle = C.skinD; g.beginPath(); g.ellipse(hd[0] - 1.8, hd[1] + 3.8, 7.8, 5, 0, .12, Math.PI - .45); g.fill();
+      ell(hd[0] + 5.4, hd[1] + 1.8, 1.5, 2.5, C.ol); dot(hd[0] + 4.9, hd[1] + .7, .7, '#fff');
+      g.fillStyle = C.hairD; g.fillRect(hd[0] + 3.9, hd[1] - .6, 3.6, .9);
+      g.fillStyle = C.ol; g.fillRect(hd[0] + 5.6, hd[1] + 6.2, 2.2, .8);
+      ell(hd[0] + 5.4, hd[1] + 4.4, 2.1, 1, C.blush);
     }
-    // weapon + front arm
+    // ---- hair: big per-rig spikes, tips riding the flow ----
+    const hp = pts => pts.map(([x, y, t]) => [hd[0] + x + (t ? fx * t : 0), hd[1] + y + (t ? fy * t : 0)]);
+    if (curRig === 'ninja') {
+      // white ice spikes: tall crown + back spray
+      [[[-9.4, -4], [-15, -11, 1], [-6.4, -10.4]], [[-10.6, 1], [-18, -3, 1], [-10.2, -3.4]], [[-9, 5], [-15.4, 8, 1], [-8.4, 1.4]],
+       [[-7, -11], [-9, -18.6, .8], [0, -13.6]], [[0, -13.6], [2, -20.4, .6], [6.4, -13]], [[6.4, -13], [11.4, -18, .5], [10.4, -10.6]],
+       [[10.4, -10.6], [15.8, -12, .3], [12.4, -4.6]]].forEach(s2 => poly(hp(s2), C.hair, C.ol));
+      poly(hp([[-11, 3.6], [-12, -6.4], [-8.4, -12.6], [-1.4, -15.2], [5.8, -15.4], [11.2, -12], [12.4, -5], [10.6, -2.4], [7.8, -6], [3.4, -3.6], [-.6, -6.8], [-3.6, -3], [-6.2, 2.4], [-8, 7]]), C.hair, C.ol);
+      poly(hp([[6.8, -10.4], [13.6, -6], [14, -3], [9.8, -5.2]]), C.hair, C.ol);
+      poly(hp([[-4, -13], [3.4, -14.2], [5.8, -10], [-.2, -9.4]]), C.hairL);
+      poly(hp([[-10.4, -6.6], [-6.6, -9.4], [-7, -3.6]]), C.hairL);
+      poly(hp([[-11, 2], [-7.2, 1.6], [-8.2, 6]]), C.hairD);
+      // blue headband with a metal plate + streaming tails
+      g.fillStyle = C.redD;
+      g.beginPath(); g.ellipse(hd[0] + .4, hd[1] - 3.4, 10, 4.8, -.08, Math.PI * .98, Math.PI * 2.14); g.fill();
+      g.fillRect(hd[0] - 9.8, hd[1] - 5.6, 20, 3.2);
+      g.strokeStyle = C.ol; g.lineWidth = 1.1; g.stroke();
+      poly([[hd[0] + 2, hd[1] - 6], [hd[0] + 9.4, hd[1] - 5.2], [hd[0] + 9.4, hd[1] - 1.8], [hd[0] + 2, hd[1] - 1.6]], C.axeH, C.ol);
+      dot(hd[0] + 4, hd[1] - 3.8, .7, C.axeD); dot(hd[0] + 7.4, hd[1] - 3.6, .7, C.axeD);
+      poly(hp([[-9.4, -3], [-17.5 - fx, -1 + fy * .5, 1], [-15 - fx * .6, 4.6 + fy, .55], [-7.6, -.2]]), C.red, C.ol);
+      poly(hp([[-7.8, -1.2], [-14.5 - fx, 5.4 + fy * .8, .85], [-10.4, 7 + fy * .5, .45], [-5.8, .6]]), C.redD, C.ol);
+    } else if (curRig === 'darkKnight') {
+      // black flame-like spikes with a purple sheen
+      [[[-9.6, -4.4], [-16.5, -12.5, 1], [-6.6, -10.8]], [[-10.8, 1], [-19, -4, 1], [-10.4, -3.6]], [[-9.2, 5.4], [-16, 9, 1], [-8.6, 1.6]],
+       [[-7.4, -11.4], [-9.6, -19.6, .8], [.4, -14.2]], [[.4, -14.2], [2.6, -21.6, .6], [7, -13.6]], [[7, -13.6], [12.4, -19, .5], [11, -11]],
+       [[11, -11], [16.6, -13, .3], [13, -4.8]]].forEach(s2 => poly(hp(s2), C.hair, C.ol));
+      poly(hp([[-11.4, 3.8], [-12.4, -6.6], [-8.6, -13.2], [-1.4, -15.8], [6, -16], [11.6, -12.4], [12.8, -5.2], [11, -2.6], [8.2, -6.4], [3.6, -3.8], [-.6, -7.2], [-3.8, -3.2], [-6.4, 2.6], [-8.2, 7.4]]), C.hair, C.ol);
+      poly(hp([[7.2, -11], [14.4, -6.4], [14.8, -3.2], [10.2, -5.6]]), C.hair, C.ol);
+      poly(hp([[-4.4, -13.6], [3.6, -14.8], [6, -10.4], [-.2, -9.8]]), C.hairL);
+      poly(hp([[-10.8, -7], [-6.8, -9.8], [-7.2, -3.8]]), C.hairL);
+      poly(hp([[-11.4, 2.2], [-7.4, 1.8], [-8.4, 6.4]]), C.hairD);
+      poly(hp([[1, -14.6], [4.4, -17.8, .5], [6.6, -13.2]]), C.hairL);
+    } else {
+      // red warrior: a wild crimson mane
+      [[[-9.6, -4.2], [-16.8, -11.6, 1], [-6.8, -10.2]], [[-10.8, .8], [-18.4, -2.6, 1], [-10.4, -3.2]], [[-9.2, 4.8], [-15.2, 7.6, 1], [-8.6, 1.2]],
+       [[-7.2, -10.8], [-9.4, -18.2, .8], [.2, -13.4]], [[.2, -13.4], [2.4, -20, .6], [6.6, -12.8]], [[6.6, -12.8], [11.8, -17.6, .5], [10.8, -10.4]],
+       [[10.8, -10.4], [16.2, -11.6, .3], [12.6, -4.4]]].forEach(s2 => poly(hp(s2), C.hair, C.ol));
+      poly(hp([[-11, 3.4], [-12, -6.2], [-8.4, -12.2], [-1.4, -14.8], [5.8, -15], [11.2, -11.6], [12.4, -4.8], [10.6, -2.2], [7.8, -5.8], [3.4, -3.4], [-.6, -6.6], [-3.6, -2.8], [-6.2, 2.2], [-8, 6.8]]), C.hair, C.ol);
+      poly(hp([[6.8, -10], [13.4, -5.8], [13.8, -2.8], [9.6, -5]]), C.hair, C.ol);
+      poly(hp([[-4.2, -12.6], [3.4, -13.8], [5.8, -9.6], [-.2, -9]]), C.hairL);
+      poly(hp([[-10.4, -6.4], [-6.6, -9.2], [-7, -3.4]]), C.hairL);
+      poly(hp([[-11, 1.8], [-7.2, 1.4], [-8.2, 5.8]]), C.hairD);
+      poly(hp([[1, -14], [4.4, -17, .5], [6.4, -12.8]]), C.hairL);
+    }
+    // ---- weapon + front arm ----
     const H = [sh[0] + aF[0], sh[1] + aF[1]], r = th * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
     const W = (u, v) => [H[0] + u * c - v * s, H[1] + u * s + v * c];
     if (C.weapon === 'darkSword') {
-      // greatsword: wide dark blade, purple rune edge, studded grip
-      limb([W(-4.4, 0), W(2, 0)], 2.8, C.handle);
-      dot(W(-2.6, 0)[0], W(-2.6, 0)[1], 1.1, C.axeL);
-      poly([[2.2, -3.4], [5.6, -3.4], [5.6, 3.4], [2.2, 3.4]].map(([u, v]) => W(u, v)), C.axeD, C.ol);
-      poly([[5.6, -2.4], [12.6, -4.8], [21.6, -8.6], [26.2, -9.8], [25.4, -7.4], [21, -5], [12.6, -1.2], [5.6, 2]].map(([u, v]) => W(u, v)), C.axeH, C.ol);
-      poly([[5.6, -2.4], [12.6, -4.8], [20.2, -8], [24, -9], [21, -5], [12.6, -1.2], [5.6, 2]].map(([u, v]) => W(u, v)), C.axeD);
-      limb([W(6.2, -2.2), W(24.6, -8.6)], 1.3, C.glow);
-      dot(W(25.8, -9.2)[0], W(25.8, -9.2)[1], 1.3, C.axeL);
+      // dark katana: black blade with a purple burning edge
+      limb([W(-4, 0), W(2.2, 0)], 2.7, C.handle);
+      for (let i = 0; i < 3; i++) limb([W(-3.4 + i * 1.7, -.9), W(-3 + i * 1.7, .9)], .7, C.redD);
+      poly([[2.2, -3.2], [4.2, -3.2], [4.2, 3], [2.2, 3]].map(([u, v]) => W(u, v)), C.axeD, C.ol);
+      poly([[4.6, -1.8], [11.4, -4.6], [18.4, -8.2], [23.4, -11.4], [24.9, -9.7], [19.5, -5.4], [12.2, -1.9], [5.2, 1.8]].map(([u, v]) => W(u, v)), '#1c1826', C.ol);
+      poly([[4.6, -1.8], [11.4, -4.6], [17.6, -7.7], [21.6, -10.2], [19.5, -5.4], [12.2, -1.9], [5.2, 1.8]].map(([u, v]) => W(u, v)), '#0f0c16');
+      limb([W(5.2, -.5), W(23.6, -10.6)], 1.2, C.glow);
+      dot(W(24.2, -10.4)[0], W(24.2, -10.4)[1], 1.2, '#e6ccff');
     } else if (C.weapon === 'katana') {
-      // katana: curved blade, glowing edge, crescent tsuba, wrapped grip
+      // ice katana: light steel blade with a glowing blue edge
       limb([W(-3.2, 0), W(2.4, 0)], 2.4, C.handle);
       for (let i = 0; i < 3; i++) limb([W(-2.6 + i * 1.6, -.9), W(-2.2 + i * 1.6, .9)], .7, C.red);
       poly([[2.2, -3], [4, -3], [4, 2.8], [2.2, 2.8]].map(([u, v]) => W(u, v)), C.axeD, C.ol);
@@ -3022,7 +3046,7 @@
       limb([W(5.4, -.4), W(22.2, -11.2)], 1.1, C.glow);
       dot(W(22.7, -10.7)[0], W(22.7, -10.7)[1], 1.1, '#eafff8');
     } else {
-      // axe: polished steel head with edge shine, leather grip rings
+      // axe: steel head with an edge shine, leather grip rings
       limb([W(-3, 0), W(12.8, 0)], 1.9, C.handle);
       for (let i = 0; i < 3; i++) limb([W(2 + i * 2.2, -1.1), W(2.2 + i * 2.2, 1.1)], .8, C.axeD);
       poly([[10.8, -2.6], [15.2, -2.6], [15.9, 1.6], [19.2, 6.8], [18.7, 10.4], [13.2, 9.5], [9.6, 5.2], [10.1, 1.8]].map(([u, v]) => W(u, v)), C.axeH, C.ol);
@@ -3030,8 +3054,9 @@
       poly([[17.4, 7.4], [18.9, 8.2], [18.6, 10.2], [13.6, 9.4]].map(([u, v]) => W(u, v)), C.axeL);
       dot(W(18.6, 8.8)[0], W(18.6, 8.8)[1], .5, '#ffffff');
     }
-    const ef = arm(aF, C.blk); dot(ef[0], ef[1], 2.2, C.skin);
-    return { hand: H, th: th, r: C.weapon === 'katana' ? 19 : 16 };
+    const ef = arm(aF, C.blk); dot(ef[0], ef[1], 2.2, C.pantF);
+    if (curRig === 'darkKnight') ell(sh[0] + 5.6, sh[1] - .4, 3.4, 2.8, C.blkL, C.ol);   // knight pauldron
+    return { hand: H, th: th, r: C.weapon === 'axe' ? 16 : 19 };
   }
   // ---- "block" rig: the original brown square, same shape and axe, with its own animation ----
   let rigKind = 'hero';
@@ -3089,11 +3114,13 @@
     });
   }
   function skeletonDraw(g, P, stage) {
-    const OUT = '#211d2a', BONE = '#efeadd', BONE_D = '#cfc9b4', SOCK = '#16121e', ACC = '#7ef0d4';
+    const OUT = '#181320', BONE = '#efeadd', BONE_D = '#cfc9b4', SOCK = '#120c1c',
+          ACC = '#a95cff', ARM = '#b9c1cf', ARM_D = '#8d95a6', ARM_L = '#dfe5ee',
+          CAPE = '#6d3fb8', CAPE_D = '#54309b', BOOT = '#221a30';
     const A = stage >= 0 ? HERO_ATK[stage] : null;
     let lean = P.lean + (A ? A.lean : 0), th = A ? A.th : P.th, aF = A ? A.h : P.aF, aB = A ? [-5, 5] : P.aB;
     const hip = 43 + P.bob, sh = [31 + lean, 33 + P.bob], hd = [34 + lean + P.head[0], 22 + P.bob + P.head[1]];
-    // rattle: tiny per-frame joint jitter so the bones never sit perfectly still
+    const fx = P.flow[0], fy = P.flow[1];
     const jit = Math.sin((P.fB[0] || 0) * 9 + (P.fF[1] || 0) * 5) * .45;
     const poly = (pts, fill, ol) => {
       g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
@@ -3112,62 +3139,74 @@
     const leg = (hx, f) => {
       const ank = [hx + f[0] + jit * .3, 54 - f[1]], [k, e] = heroIK([hx, hip], ank, 5.6, 5.6, -1);
       bone([[hx, hip], k, e], 3.2); knob(k[0], k[1], 1.1);
-      poly([[e[0] - 3, e[1] - 1.4], [e[0] + 4.2, e[1] - .6], [e[0] + 4.4, e[1] + 2], [e[0] - 3, e[1] + 2]], BONE, OUT);
+      poly([[e[0] - 3.2, e[1] - 2], [e[0] + 4.4, e[1] - 1.4], [e[0] + 4.8, e[1] + 2.2], [e[0] - 3.2, e[1] + 2.2]], BOOT, OUT);
+      g.fillStyle = '#120d1c'; g.fillRect(e[0] - 3.2, e[1] + 1.6, 8, .8);
     };
     const arm = (to) => {
       const [k, e] = heroIK(sh, [sh[0] + to[0], sh[1] + to[1]], 5, 5, 1);
       bone([sh, k, e], 2.8); knob(k[0], k[1], 1); knob(e[0], e[1], 1.5);
       return e;
     };
+    // tattered purple cape snapping behind the shoulders
+    poly([[24.8 + lean, 31.6 + P.bob], [16.5 - fx * 1.4, 38 + P.bob + fy], [11.5 - fx * 2.2, 47.5 + P.bob + fy * 1.4],
+          [15.5 - fx * 1.6, 45 + P.bob + fy * .9], [13.5 - fx * 2, 52.5 + P.bob + fy * 1.2], [18 - fx * 1.2, 48 + P.bob + fy * .6],
+          [16.5 - fx * 1.8, 55.5 + P.bob + fy * 1.1], [21.5 - fx * 1, 42 + P.bob + fy * .5]], CAPE, OUT);
+    poly([[23.6 + lean, 33 + P.bob], [18 - fx, 40 + P.bob + fy], [15 - fx * 1.6, 49 + P.bob + fy * 1.1]], CAPE_D);
     // back arm + back leg
     arm(aB); leg(30.6, P.fB);
-    // pelvis + spine segments
+    // pelvis + spine
     poly([[27.6, hip - 1.4], [36.8, hip - 1.4], [35.2, hip + 3.2], [29.4, hip + 3.2]], BONE, OUT);
     for (let i = 0; i < 4; i++) ell(32.4 + lean, hip - 2.4 - i * 2.4, 1.5, 1, BONE, OUT);
-    // ribcage: four curved ribs with an outline pass
-    for (let pass = 0; pass < 2; pass++) {
-      g.lineWidth = pass ? 1.7 : 3.1; g.strokeStyle = pass ? BONE : OUT; g.lineCap = 'round';
-      for (let i = 0; i < 4; i++) {
-        const y = 33.6 + i * 2.7 + P.bob * .5, w2 = 5.6 - i * .8;
-        g.beginPath(); g.moveTo(32.4 + lean - w2, y);
-        g.quadraticCurveTo(32.4 + lean, y + 1.9, 32.4 + lean + w2, y); g.stroke();
-      }
-    }
+    // silver chest plate over the ribs
+    poly([[26.8 + lean, 31.2 + P.bob], [38 + lean, 31.2 + P.bob], [37.2 + lean * .4, 43.6 + P.bob], [27.6 + lean * .4, 43.6 + P.bob]], ARM, OUT);
+    poly([[33.4 + lean, 31.2 + P.bob], [38 + lean, 31.2 + P.bob], [37.2 + lean * .4, 43.6 + P.bob], [34.6 + lean * .4, 43.6 + P.bob]], ARM_D);
+    poly([[27.8 + lean * .6, 32.6 + P.bob], [29.4 + lean * .6, 32.4 + P.bob], [28.6 + lean * .4, 42.4 + P.bob], [27.4 + lean * .4, 42.4 + P.bob]], ARM_L);
+    poly([[32.4 + lean, 31.2 + P.bob], [33.4 + lean, 31.2 + P.bob], [33.4 + lean, 43.6 + P.bob], [32.4 + lean, 43.6 + P.bob]], '#6d7686');
+    dot(32.9 + lean, 38.6 + P.bob, .7, ACC);
+    g.fillStyle = ARM_D; g.fillRect(27.6 + lean * .4, 42 + P.bob, 9.6, 1.8);
     // front leg
     leg(33.2, P.fF);
-    // skull: cranium + hinged jaw that drops when falling and gapes on strikes
+    // hood: purple cowl framing the skull
+    ell(hd[0], hd[1], 9.6, 9, CAPE_D, OUT);
+    ell(hd[0] + 2.4, hd[1] + .4, 7.6, 7.4, BONE, OUT);
+    poly([[hd[0] - 9.8, hd[1] + 4.6], [hd[0] - 8.6, hd[1] - 7], [hd[0] - 1.4, hd[1] - 10.6], [hd[0] + 6.8, hd[1] - 9.4], [hd[0] + 10.4, hd[1] - 3.4],
+          [hd[0] + 8.6, hd[1] - 5.4], [hd[0] + 4.4, hd[1] - 8.2], [hd[0] - 2.4, hd[1] - 8.4], [hd[0] - 7.4, hd[1] - 4.2], [hd[0] - 7.8, hd[1] + 5.6]], CAPE, OUT);
+    poly([[hd[0] - 6, hd[1] + 7.4], [hd[0] + 9.2, hd[1] + 6.4], [hd[0] + 8.4, hd[1] + 9.8], [hd[0] - 5.2, hd[1] + 10.4]], CAPE, OUT);
+    poly([[hd[0] - 9.8, hd[1] + 4.6], [hd[0] - 7.8, hd[1] + 5.6], [hd[0] - 7.8, hd[1] - 4.2], [hd[0] - 8.6, hd[1] - 7]], CAPE_D);
+    // skull + jaw
     const jaw = Math.max(0, -(P.flow[1] || 0)) * .55 + (stage >= 0 ? 1.6 : 0) + .6;
-    ell(hd[0], hd[1], 8.9, 8.3, BONE, OUT);
     poly([[hd[0] - 4.6, hd[1] + 5.2], [hd[0] + 5.8, hd[1] + 4.4], [hd[0] + 5, hd[1] + 6.4 + jaw], [hd[0] - 3.4, hd[1] + 6.6 + jaw]], BONE_D, OUT);
     g.strokeStyle = OUT; g.lineWidth = .9;
     for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(hd[0] - 2.8 + i * 2.3, hd[1] + 5.6); g.lineTo(hd[0] - 3.2 + i * 2.3, hd[1] + 8 + jaw); g.stroke(); }
-    // glowing sockets + nasal
+    // glowing purple sockets + nasal
     dot(hd[0] + 1.8, hd[1] - 1, 2.2, SOCK); dot(hd[0] + 5.9, hd[1] - 1.2, 1.9, SOCK);
     const flick = .5 + .5 * Math.sin((P.fB[0] || 0) * 7 + 1.2);
-    dot(hd[0] + 1.8, hd[1] - 1, 1 * flick + .2, ACC); dot(hd[0] + 5.9, hd[1] - 1.2, .9 * flick + .15, ACC);
+    dot(hd[0] + 1.8, hd[1] - 1, 1.1 * flick + .3, ACC); dot(hd[0] + 5.9, hd[1] - 1.2, 1 * flick + .25, ACC);
     poly([[hd[0] + 4.6, hd[1] + 2.2], [hd[0] + 6.2, hd[1] + 3.4], [hd[0] + 3.9, hd[1] + 3.6]], SOCK);
-    // weapon: bone club with knobbed head and a taped grip
+    // purple sword: dark blade with a burning edge and a wrapped grip
     const H = [sh[0] + aF[0], sh[1] + aF[1]], r = th * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), W = (u, v) => [H[0] + u * c - v * s, H[1] + u * s + v * c];
-    bone([W(-4, 0), W(9, 0)], 2.6);
-    ell(W(9, 0)[0], W(9, 0)[1], 2.7, 2.3, BONE, OUT);
-    ell(W(14.2, 0)[0], W(14.2, 0)[1], 5, 3.8, BONE, OUT);
-    ell(W(17.8, -2.4)[0], W(17.8, -2.4)[1], 2, 2, BONE, OUT);
-    ell(W(17.8, 2.4)[0], W(17.8, 2.4)[1], 2, 2, BONE, OUT);
-    g.strokeStyle = BONE_D; g.lineWidth = .8;
-    for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(W(3 + i * 1.6, -1.1)[0], W(3 + i * 1.6, -1.1)[1]); g.lineTo(W(3.2 + i * 1.6, 1.1)[0], W(3.2 + i * 1.6, 1.1)[1]); g.stroke(); }
+    bone([W(-4.2, 0), W(2.4, 0)], 2.6);
+    for (let i = 0; i < 3; i++) bone([W(-3.4 + i * 1.7, -.9), W(-3 + i * 1.7, .9)], .6);
+    poly([[2.2, -3.4], [4.4, -3.4], [4.4, 3.2], [2.2, 3.2]].map(([u, v]) => W(u, v)), ARM_D, OUT);
+    poly([[4.8, -1.8], [11.4, -4.8], [18.2, -8.6], [23.6, -12.2], [25.1, -10.4], [19.5, -5.8], [12.2, -2.1], [5.2, 1.9]].map(([u, v]) => W(u, v)), '#241f30', OUT);
+    poly([[4.8, -1.8], [11.4, -4.8], [17.4, -8], [21.8, -11], [19.5, -5.8], [12.2, -2.1], [5.2, 1.9]].map(([u, v]) => W(u, v)), '#1a1526');
+    g.lineCap = 'round'; g.lineWidth = 1.2; g.strokeStyle = ACC;
+    g.beginPath(); g.moveTo(W(5.4, -.5)[0], W(5.4, -.5)[1]); g.lineTo(W(23.8, -11.2)[0], W(23.8, -11.2)[1]); g.stroke();
+    dot(W(24.4, -11.2)[0], W(24.4, -11.2)[1], 1.2, '#e8d4ff');
     arm(aF);
-    return { hand: H, th: th, r: 17 };
+    return { hand: H, th: th, r: 19 };
   }
   // ---- "wizard" rig: pointed hat, long beard, flowing robe and a magic staff ----
   // Same shared pose rig, and the staff swings through the shared strike stages
   // while its orb flares on every hit stage.
   function wizardDraw(g, P, stage) {
-    const OUT = '#141024', ROBE = '#332a5e', ROBE_D = '#241d46', TRIM = '#e8b84a',
-          SKIN = '#f2c294', SKIN_D = '#d99f70', BEARD = '#eceaf2', ORB = '#6ff2c8',
-          STAFF = '#7a5230', SHOE = '#2a2038';
+    const OUT = '#141024', ROBE = '#4a3591', ROBE_D = '#33255e', TRIM = '#e8b84a',
+          SKIN = '#f2c294', SKIN_D = '#d99f70', HAIR = '#6b4a2c', HAIR_D = '#523620',
+          ORB = '#b06cff', STAFF = '#7a5230', SHOE = '#523620';
     const A = stage >= 0 ? HERO_ATK[stage] : null;
     let lean = P.lean + (A ? A.lean : 0), th = A ? A.th : P.th, aF = A ? A.h : P.aF, aB = A ? [-6, 4] : P.aB;
     const sh = [31 + lean, 33 + P.bob], hd = [34 + lean + P.head[0], 22 + P.bob + P.head[1]];
+    const fx = P.flow[0], fy = P.flow[1];
     const poly = (pts, fill, ol) => {
       g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
       g.fillStyle = fill; g.fill(); if (ol) { g.lineWidth = 1.2; g.lineJoin = 'round'; g.strokeStyle = ol; g.stroke(); }
@@ -3187,45 +3226,52 @@
     };
     // back arm
     arm(aB);
-    // robe: hem sways with the walk, side shade panel, gold star sparkles
-    const sway = P.flow[0];
+    // robe: swaying hem, shade panel, gold vertical trim + star sparkles
+    const sway = fx;
     poly([[26.4 + lean, 31 + P.bob], [37.6 + lean, 31 + P.bob], [41.4 + sway * .6 + lean * .3, 56 + P.bob], [22.6 + sway * .6 + lean * .3, 56 + P.bob]], ROBE, OUT);
     poly([[26.4 + lean, 31 + P.bob], [29.6 + lean, 31 + P.bob], [27.2 + sway * .6, 56 + P.bob], [22.6 + sway * .6, 56 + P.bob]], ROBE_D);
-    dot(34 + sway * .5, 38 + P.bob, .8, TRIM); dot(31.5 + sway * .5, 44 + P.bob, .6, TRIM); dot(36.5 + sway * .5, 47.5 + P.bob, .7, TRIM);
-    // hem trim with scallop studs
-    g.fillStyle = TRIM; g.fillRect(22.6 + sway * .6 + lean * .3, 54.4 + P.bob, 18.8, 1.9);
-    for (let i = 0; i < 5; i++) dot(24.8 + sway * .6 + i * 4, 56.7 + P.bob, .8, TRIM);
+    poly([[30.4 + lean * .5, 31.4 + P.bob], [31.8 + lean * .5, 31.4 + P.bob], [30.8 + sway * .5, 55.4 + P.bob], [29.4 + sway * .5, 55.4 + P.bob]], TRIM);
+    dot(34 + sway * .5, 37.5 + P.bob, .8, TRIM); dot(36.2 + sway * .5, 44 + P.bob, .6, TRIM); dot(33.5 + sway * .5, 48 + P.bob, .7, TRIM);
+    // zigzag gold hem
+    g.fillStyle = TRIM;
+    const hemY = 53.6 + P.bob, hemX = 22.6 + sway * .6 + lean * .3;
+    g.beginPath(); g.moveTo(hemX, 56 + P.bob);
+    for (let i = 0; i < 5; i++) {
+      g.lineTo(hemX + 1.9 + i * 3.76, hemY); g.lineTo(hemX + 3.76 + i * 3.76, 56 + P.bob);
+    }
+    g.closePath(); g.fill();
     // rope belt with knot + hanging ends
     g.strokeStyle = TRIM; g.lineWidth = 1.6;
     g.beginPath(); g.moveTo(26.4 + lean, 40.4 + P.bob); g.quadraticCurveTo(32 + lean, 41.9 + P.bob, 37.6 + lean, 40.4 + P.bob); g.stroke();
     g.lineWidth = 1;
     g.beginPath(); g.moveTo(31.4 + lean, 41.4 + P.bob); g.lineTo(30.4 + lean + sway * .3, 45 + P.bob);
     g.moveTo(31.4 + lean, 41.4 + P.bob); g.lineTo(32.6 + lean + sway * .3, 45.4 + P.bob); g.stroke();
-    // shoes peeking below the hem
+    // brown shoes peeking below the hem
     ell(30 + P.fB[0] * .7, 56.8 + P.bob - P.fB[1] * .55, 2.7, 1.3, SHOE, OUT);
     ell(36 + P.fF[0] * .7, 56.8 + P.bob - P.fF[1] * .55, 2.7, 1.3, SHOE, OUT);
-    // head: face, wavy beard, mustache, brow, rosy cheek
+    // head: face, sharp eye, brown bangs under the hat
     ell(hd[0], hd[1], 8.8, 8.2, SKIN, OUT);
     dot(hd[0] + 7.6, hd[1] + 2.6, 1.6, SKIN_D);
     ell(hd[0] + 4.8, hd[1] - .9, 1.5, 2, OUT); dot(hd[0] + 5.2, hd[1] - 1.3, .6, '#fff');
     g.strokeStyle = OUT; g.lineWidth = 1.1;
     g.beginPath(); g.moveTo(hd[0] + 3.2, hd[1] - 3.4); g.lineTo(hd[0] + 6.8, hd[1] - 2.6); g.stroke();
     ell(hd[0] + 6.2, hd[1] + 4.4, 1.8, 1, 'rgba(217,159,112,.6)');
-    const bf = P.flow[1] || 0;
-    poly([[hd[0] - 7.8, hd[1] + 1.2], [hd[0] + 8.2, hd[1] + .4], [hd[0] + 7.2, hd[1] + 6.4],
-          [hd[0] + 5.4, hd[1] + 10.4 + bf * .4], [hd[0] + 2.4, hd[1] + 13.6 + bf * .6], [hd[0] - .6, hd[1] + 10 + bf * .4],
-          [hd[0] - 3.4, hd[1] + 12.6 + bf * .5], [hd[0] - 6.2, hd[1] + 7.4], [hd[0] - 7, hd[1] + 4.6]], BEARD, OUT);
-    poly([[hd[0] + 2.4, hd[1] + 13.6 + bf * .6], [hd[0] + 7.2, hd[1] + 6.4], [hd[0] + 4.6, hd[1] + 11]], '#d8d5e2');
-    poly([[hd[0] + 3.4, hd[1] + 3.8], [hd[0] + 8.4, hd[1] + 2.8], [hd[0] + 8, hd[1] + 4.4], [hd[0] + 3.6, hd[1] + 4.9]], BEARD, OUT);
-    // hat: wide brim, tall cone with a tip that flops with the motion, star on the band
-    ell(hd[0], hd[1] - 6.2, 10.8, 2.7, ROBE, OUT);
-    poly([[hd[0] - 7.8, hd[1] - 6.6], [hd[0] + 7.8, hd[1] - 6.6],
-          [hd[0] + 6.2 + P.flow[0] * 1.3, hd[1] - 15 + P.flow[1] * .8],
-          [hd[0] + 10.4 + P.flow[0] * 1.8, hd[1] - 19.6 + P.flow[1]]], ROBE, OUT);
-    g.fillStyle = TRIM; g.fillRect(hd[0] - 6.6, hd[1] - 6.2, 13.2, 1.9);
-    dot(hd[0] + 3.6, hd[1] - 5.2, .9, '#fff2c0');
-    dot(hd[0] + 10.6 + P.flow[0] * 1.8, hd[1] - 19.8 + P.flow[1], 1.3, TRIM);
-    // weapon: staff with wood grain, claw crown, orb that flares on strike
+    // brown bangs spilling from under the hat
+    poly([[hd[0] - 8.4, hd[1] - 2], [hd[0] + 8.6, hd[1] - 2.6], [hd[0] + 8, hd[1] + 1.4], [hd[0] + 5.4, hd[1] - .6], [hd[0] + 3, hd[1] + 1.8], [hd[0] + .4, hd[1] - .8], [hd[0] - 2.6, hd[1] + 1.6], [hd[0] - 5.4, hd[1] - .4], [hd[0] - 8, hd[1] + 2.4]], HAIR, OUT);
+    poly([[hd[0] + 4.4, hd[1] - 2.2], [hd[0] + 8.4, hd[1] - 2.4], [hd[0] + 7.8, hd[1] + .4], [hd[0] + 4.8, hd[1] - .6]], HAIR_D);
+    // big purple witch hat: wide brim, tall bent cone riding the flow, gold band + buckle
+    poly([[hd[0] - 13.4, hd[1] - 4.6], [hd[0] - 10.4, hd[1] - 8], [hd[0] + 1.4, hd[1] - 8.8], [hd[0] + 12.4, hd[1] - 6.6], [hd[0] + 13.6, hd[1] - 4.2], [hd[0] + 9, hd[1] - 5.8], [hd[0] - 8, hd[1] - 6.2]], ROBE, OUT);
+    poly([[hd[0] - 8.4, hd[1] - 6.2], [hd[0] - 3.4, hd[1] - 17 + fy * .8], [hd[0] + 2.6 + fx * .6, hd[1] - 19.6 + fy],
+          [hd[0] + 8.4 + fx, hd[1] - 15.4 + fy * .9], [hd[0] + 11.4 + fx * 1.4, hd[1] - 18.6 + fy * 1.1],
+          [hd[0] + 8.4 + fx, hd[1] - 8.4]], ROBE, OUT);
+    poly([[hd[0] - 3.4, hd[1] - 17 + fy * .8], [hd[0] + 2.6 + fx * .6, hd[1] - 19.6 + fy], [hd[0] + 8.4 + fx, hd[1] - 15.4 + fy * .9], [hd[0] + 5.4, hd[1] - 10.6]], ROBE_D);
+    dot(hd[0] + 11.6 + fx * 1.4, hd[1] - 18.8 + fy * 1.1, 1.3, TRIM);
+    g.fillStyle = TRIM; g.fillRect(hd[0] - 8.6, hd[1] - 7.4, 16.8, 2.2);
+    g.fillStyle = TRIM; g.beginPath();
+    g.moveTo(hd[0] + 5.4, hd[1] - 7.8); g.lineTo(hd[0] + 9.2, hd[1] - 7.8); g.lineTo(hd[0] + 9.2, hd[1] - 4.6); g.lineTo(hd[0] + 5.4, hd[1] - 4.6);
+    g.closePath(); g.fill();
+    g.fillStyle = ROBE_D; g.fillRect(hd[0] + 6.4, hd[1] - 7.2, 1.6, 2);
+    // weapon: staff with wood grain, claw crown, purple orb that flares on strike
     const H = [sh[0] + aF[0], sh[1] + aF[1]], r = th * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), W = (u, v) => [H[0] + u * c - v * s, H[1] + u * s + v * c];
     g.lineCap = 'round';
     [[4.4, OUT], [2.9, STAFF]].forEach(([lw, col]) => {
@@ -3238,10 +3284,10 @@
     poly([W(14, 0), W(17.4, 3.4), W(15.8, 0)], ROBE, OUT);
     const orb = W(17.8, 0), flare = stage >= 0 ? 1.3 : 1 + .09 * Math.sin((P.fB[0] || 0) * 7);
     const og = g.createRadialGradient(orb[0], orb[1], 1, orb[0], orb[1], 8 * flare);
-    og.addColorStop(0, 'rgba(111,242,200,.55)'); og.addColorStop(1, 'rgba(111,242,200,0)');
+    og.addColorStop(0, 'rgba(176,108,255,.55)'); og.addColorStop(1, 'rgba(176,108,255,0)');
     g.fillStyle = og; g.beginPath(); g.arc(orb[0], orb[1], 8 * flare, 0, 7); g.fill();
     ell(orb[0], orb[1], 3.1 * flare, 3.1 * flare, ORB, OUT);
-    dot(orb[0] - 1.1, orb[1] - 1.1, .9, '#eafff6');
+    dot(orb[0] - 1.1, orb[1] - 1.1, .9, '#f0e2ff');
     ell(W(11.6, 0)[0], W(11.6, 0)[1], 1.6, 2.3, TRIM, OUT);
     arm(aF);
     return { hand: H, th: th, r: 19 };
@@ -3307,8 +3353,8 @@
              'Says beauty is simplicity. Truth is, he had no options.'] },
       theme: { sky: ['#1b2a41', '#324a69'], ground: '#2a3a2f', dark: '#223127', far: '#1f3a4f' } },
     { id: 'hero', hd: true,
-      name: { ar: 'المقاتل الأحمر', en: 'Red Hoodie' },
-      tag:  { ar: 'هودي أسود وفأس', en: 'Black hoodie & axe' },
+      name: { ar: 'المحارب الأحمر', en: 'Red Warrior' },
+      tag:  { ar: 'شعر أحمر وشريط أحمر وفأس', en: 'Red mane, scarf & axe' },
       quips: {
         ar: ['شعره فوضوي… لكن فأسه مرتب جداً.',
              'يقول إن الأحمر لون الشجاعة. والحقيقة أنه لون حذائه المفضل.',
@@ -3318,8 +3364,8 @@
              'All that black and he still smiles… kind of.'] },
       theme: { sky: ['#1a0a14', '#3d1424'], ground: '#241218', dark: '#180a10', far: '#3a1a28' } },
     { id: 'ninja', hd: true, rig: 'ninja',
-      name: { ar: 'النينجا', en: 'Shadow Ninja' },
-      tag:  { ar: 'قناع وكاتانا القمر', en: 'Masked, moon katana' },
+      name: { ar: 'نينجا الجليد', en: 'Ice Ninja' },
+      tag:  { ar: 'قناع أزرق وكاتانا الجليد', en: 'Blue mask, ice katana' },
       quips: {
         ar: ['النينجا لا يُرى… لكن ضوء كاتانته يفضحه في الظلام.',
              'عصابته تطير خلفه دائماً… حتى في غياب الريح.',
@@ -3341,21 +3387,21 @@
              'His black armor stays silent until the strike.',
              'He advances quietly, his sword before his shadow.'] },
       theme: { sky: ['#090815', '#20142e'], ground: '#17121f', dark: '#0d0a13', far: '#2a1a3a' } },
-    { id: 'skeleton', hd: true, rig: 'skeleton', weapon: 'boneClub',
+    { id: 'skeleton', hd: true, rig: 'skeleton', weapon: 'boneSword',
       name: { ar: 'الهيكل العظمي', en: 'Skeleton' },
-      tag: { ar: 'عظام متلألئة وهراوة عظمية', en: 'Glowing bones & bone club' },
+      tag: { ar: 'هيكل فضي ودرع بنفسجي وسيف', en: 'Silver armor, purple glow & sword' },
       quips: {
         ar: ['لا يخاف من شيء… فقد جرب كل شيء من قبل!',
              'عيونه المتلألئة تذكره بأنه ما زال حياً… تقريباً.',
-             'هراوته عظم من عمود فقري كبار السن… لا تسأل من أي عظم.',
+             'سيفه من عظم قديم… صقلته الكهرباء حتى توهج بنفسجياً.',
              'يقول إنه في حمية قاسية: لا لحم ولا حديد، عظام فقط.'],
         en: ['He fears nothing… he has tried everything before!',
              'His glowing eyes remind him he is still alive… sort of.',
-             'His club is an old spine bone. Do not ask whose.',
+             'His sword is an old bone… polished until it glows purple.',
              'Says he is on a strict diet: no flesh, no iron, bones only.'] },
       theme: { sky: ['#0d0d16', '#232336'], ground: '#3a3a46', dark: '#26262e', far: '#1c1c28' } },
     { id: 'wizard', hd: true, rig: 'wizard', weapon: 'staff',
-      name: { ar: 'الساحر', en: 'Wizard' },
+      name: { ar: 'الساحر الملكي', en: 'Royal Wizard' },
       tag: { ar: 'قبعة مخروطية وصولجان سحري', en: 'Pointed hat & magic staff' },
       quips: {
         ar: ['لحية طويلة وسحر أطول… ولا يعرف كيف يربط حذاءه.',
@@ -3445,6 +3491,12 @@
                '<rect x="25.8" y="42" width="12.4" height="3.2" rx="1.2" fill="#6f35a5" stroke="#090810" stroke-width="1"/>' +
                '<path d="M30 42 L30 8 Q30 4 33 4 L36 7 L34 11 L34 42 Z" fill="#181820" stroke="#090810" stroke-width="1.6"/>' +
                '<path d="M33.2 9 L33.2 40" stroke="#9a57db" stroke-width="1.8" stroke-linecap="round"/></g>',
+    boneSword: '<g transform="rotate(38 32 32)">' +
+               '<rect x="29.5" y="44" width="5" height="13" rx="2" fill="#221a30"/>' +
+               '<rect x="26" y="41" width="12" height="3.2" rx="1.2" fill="#b9c1cf" stroke="#181320" stroke-width="1"/>' +
+               '<path d="M30 41 L30 9 Q30 5 33 5 L36 8 L34 12 L34 41 Z" fill="#241f30" stroke="#120c1c" stroke-width="1.6"/>' +
+               '<path d="M33 10 L33 39" stroke="#a95cff" stroke-width="1.8" stroke-linecap="round"/>' +
+               '<circle cx="32" cy="47.5" r="1.2" fill="#a95cff"/></g>',
     boneClub: '<g transform="rotate(38 32 32)">' +
               '<rect x="29.4" y="24" width="5.2" height="26" rx="2.6" fill="#eae6d6" stroke="#211d2a" stroke-width="1.8"/>' +
               '<ellipse cx="32" cy="18" rx="7.2" ry="8.2" fill="#eae6d6" stroke="#211d2a" stroke-width="1.8"/>' +
@@ -3873,10 +3925,10 @@
     const cfg={
       original:{R:38,th:9,edge:'#3b2410',fill:'#8d5524',inner:'#6a3f17',hi:'#a26a31',ext:.95},
       hero:    {R:40,th:9,edge:'#ffd36a',fill:'#9b2532',inner:'#5a1019',hi:'#fff0a8',ext:1.0},
-      ninja:   {R:42,th:5,edge:'#d5ffff',fill:'#76e9f5',inner:'#263b65',hi:'#ffffff',ext:1.05},
+      ninja:   {R:42,th:5,edge:'#bfe0ff',fill:'#3d9bff',inner:'#12325c',hi:'#eaffff',ext:1.05},
       darkKnight:{R:40,th:11,edge:'#b78cff',fill:'#34204f',inner:'#1a0f2b',hi:'#e6c9ff',ext:.95},
-      skeleton:{R:42,th:8,edge:'#f4f0e0',fill:'#cfcabb',inner:'#8f8a78',hi:'#ffffff',ext:1.0},
-      wizard:  {R:41,th:7,edge:'#8ff5d4',fill:'#3a2f6e',inner:'#221a48',hi:'#eafff6',ext:1.05}
+      skeleton:{R:42,th:8,edge:'#d9baff',fill:'#7a4fc0',inner:'#2a1846',hi:'#f2e6ff',ext:1.0},
+      wizard:  {R:41,th:7,edge:'#ffd37a',fill:'#5a3f9e',inner:'#2a1c55',hi:'#fff2c0',ext:1.05}
     };
     const c=cfg[skinId]||cfg.original;
     g.save(); g.imageSmoothingEnabled=false;
