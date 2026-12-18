@@ -285,6 +285,7 @@
     <button class="menu-btn primary" id="startButton" type="button">ابدأ اللعب</button>
     <button class="menu-btn" id="skinButton" type="button">تغيير السكن</button>
     <button class="menu-btn" id="duelButton" type="button">⚔️ طور لاعبين على نفس الجهاز</button>
+    <button class="menu-btn" id="devButton" type="button">🛠 إعدادات المطور</button>
     <div class="duel-setup" id="duelSetup">
       <label>سكن اللاعب الأول</label><div class="duel-skin-grid" id="duelSkinCards1"></div><select id="duelSkin1" hidden></select>
       <label>سكن اللاعب الثاني</label><div class="duel-skin-grid" id="duelSkinCards2"></div><select id="duelSkin2" hidden></select>
@@ -328,6 +329,23 @@
     </div>
   </div>
 </div>
+<div class="dev-menu hidden" id="devMenu">
+  <div class="dev-card">
+    <div class="skin-head"><h2 id="devTitle">🛠 إعدادات المطور</h2><button class="skin-x" id="devClose" type="button">✕</button></div>
+    <div id="devLogin">
+      <p class="dev-note">هذه المنطقة للمطور فقط — أدخل كلمة السر للدخول:</p>
+      <input type="password" id="devPass" class="dev-input" autocomplete="off" placeholder="كلمة السر">
+      <button class="menu-btn primary" id="devLoginBtn" type="button">دخول</button>
+      <p class="dev-error hidden" id="devError">كلمة السر غير صحيحة</p>
+    </div>
+    <div id="devBrowser" class="hidden">
+      <p class="dev-note">اضغط + لإضافة شخصية جديدة، أو اختر شخصية لتعديل رسوماتها واسمها:</p>
+      <div class="dev-grid" id="devGrid"></div>
+    </div>
+    <div id="devDetail" class="hidden"></div>
+  </div>
+</div>
+<input type="file" id="devFile" accept="image/*" hidden>
 <button class="settings-button" id="settingsButton">⚙ الإعدادات</button>
 <section class="settings-panel" id="settingsPanel" aria-hidden="true">
   <div class="settings-head">
@@ -408,6 +426,37 @@
 .duel-divider{position:fixed;z-index:5;left:0;width:100%;height:4px;background:#e8f4ff;box-shadow:0 0 12px #5fe0be;display:none}
 .duel-divider.show{display:block}
 .duel-controls{font-size:11px;color:#9fb0c4;line-height:1.7}
+/* ---- developer settings (character art editor) ---- */
+.dev-menu{position:fixed;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(8,14,24,.78);backdrop-filter:blur(5px)}
+.dev-menu.hidden{display:none}
+.dev-card{width:min(760px,calc(100vw - 28px));max-height:calc(100vh - 60px);overflow-y:auto;color:#eef6ff;background:rgba(10,20,35,.97);border:1px solid #ffffff24;border-radius:18px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dev-note{color:#aabbd0;font-size:12px;margin:6px 0 10px}
+.dev-input{width:100%;padding:11px;color:#eef6ff;background:#17283b;border:1px solid #52657b;border-radius:9px;margin-bottom:8px}
+.dev-error{color:#ff7a6a;font-size:12px;margin:6px 0 0}
+.dev-error.hidden{display:none}
+.dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.dev-skin-card{background:#142238;border:1px solid #ffffff30;border-radius:12px;color:#fff;padding:8px 6px;cursor:pointer;text-align:center}
+.dev-skin-card:hover{border-color:#55e0c0;background:#1c3b48}
+.dev-skin-card canvas{width:64px;height:64px;image-rendering:pixelated}
+.dev-skin-card b{display:block;font-size:12px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dev-add-card{background:#173247;border:1px dashed #55e0c0;border-radius:12px;color:#55e0c0;font-size:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:104px}
+.dev-add-card:hover{background:#1d4457}
+.dev-pose{margin-top:14px;border-top:1px solid #ffffff14;padding-top:8px}
+.dev-pose-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dev-pose-head b{color:#7ee7c2;font-size:14px}
+.dev-reset{border:1px solid #496078;background:#1d3047;color:#eef6ff;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:11px}
+.dev-dir{margin:8px 0 2px;color:#aabbd0;font-size:12px}
+.dev-frames{display:flex;flex-wrap:wrap;gap:7px}
+.dev-frame{position:relative;width:72px;background:#0c1420;border:1px solid #ffffff30;border-radius:10px;padding:3px;cursor:pointer;text-align:center}
+.dev-frame:hover{border-color:#55e0c0}
+.dev-frame.custom{border-color:#ffd37a}
+.dev-frame canvas{width:64px;height:64px;image-rendering:pixelated;display:block}
+.dev-frame small{display:block;font-size:10px;color:#8fa3ba}
+.dev-frame .dev-frame-x{position:absolute;top:-7px;left:-7px;width:18px;height:18px;border-radius:50%;border:0;background:#a03030;color:#fff;font-size:11px;cursor:pointer;line-height:1}
+.dev-frame-add{width:72px;min-height:76px;background:#173247;border:1px dashed #55e0c0;border-radius:10px;color:#55e0c0;font-size:26px;cursor:pointer}
+.dev-name-row{display:flex;gap:8px;align-items:center;margin:4px 0 8px}
+.dev-name-row input{flex:1}
+.dev-back{border:1px solid #496078;background:#1d3047;color:#eef6ff;border-radius:9px;padding:8px 14px;cursor:pointer}
 </style>
 <div class="duel-hud" id="duelHud">
   <div class="dh-side dh-p1">
@@ -675,6 +724,7 @@
   const KILL_TARGET = 5;               // first to 5 kills wins the match
   // Local split-screen duel: the original world, terrain renderer and skin pipeline are reused.
   let duelMode = false, duelDuration = 300000, duelEndsAt = 0, duelP1Skin = null, duelP2Skin = null, duelOver = false;
+  let activeDuelState = null;   // the state of the player currently drawn (for custom dev frames)
   let duelArena = 'colosseum';   // which fighting arena the two-player mode renders
   const duelGateLocks = {p1:false,p2:false};
   const duelTeleportFlashUntil = {p1:0,p2:0};
@@ -792,6 +842,9 @@
     $('returnLobbyButton').textContent = t.lobby;
     $('duelRematch').textContent = t.rematch;
     $('duelOverLobby').textContent = t.lobby;
+    $('devButton').textContent = language === 'ar' ? '🛠 إعدادات المطور' : '🛠 Developer settings';
+    $('devTitle').textContent = language === 'ar' ? '🛠 إعدادات المطور' : '🛠 Developer settings';
+    $('devLoginBtn').textContent = language === 'ar' ? 'دخول' : 'Enter';
     renderUiSettings();
     renderKeySettings();
     updateHud();
@@ -2790,7 +2843,10 @@
         if (fallK !== null && fallK < 1) applyFallTransform(ctx, hax, hfy, player.facing, fallK);
         else if (riseK !== null && riseK < 1) applyRiseTransform(ctx, hax, hfy, riseK, currentSkin.id, animTime);
         ctx.imageSmoothingEnabled = true;
-        ctx.drawImage(heroFrame(hk, heroStage(animTime, attackAnimUntil, ATTACK_ANIM_MS), player.facing === 'left'), hax - 64, hfy - 112, 128, 128);
+        const nowD0 = animTime;
+        const dashS = activeDuelState && nowD0 < activeDuelState.dashUntil;
+        const shieldPhase0 = activeDuelState && nowD0 < activeDuelState.shieldUntil ? (500 - (activeDuelState.shieldUntil - nowD0)) / 500 : -1;
+        ctx.drawImage(hdFrameFor(currentSkin, hk, heroStage(nowD0, attackAnimUntil, ATTACK_ANIM_MS), player.facing === 'left', dashS, shieldPhase0, nowD0), hax - 64, hfy - 112, 128, 128);
         ctx.restore();
       }
     } else if (activeSprite.complete && activeSprite.naturalWidth > 0 && !corpseGone) {
@@ -2815,7 +2871,7 @@
         else pose = POSES.apex;
       } else if (animTime < landUntil) { pose = POSES.land; squashX = 1.08; squashY = .9; }
       else if (player.walkPhase > 0) pose = POSES.walk[Math.floor(player.walkPhase) % POSES.walk.length];
-      const drawSrc = (pose && getPoseFrame(player.facing, attacking, pose)) || activeSprite;
+      const drawSrc = devSpriteFor(currentSkin, player.facing, attacking, pose, player.sprinting, animTime < landUntil, !player.grounded) || (pose && getPoseFrame(player.facing, attacking, pose)) || activeSprite;
       const anchorX = px + player.w / 2, feetY = player.y + sink + player.h;
       ctx.save();
       ctx.translate(anchorX, feetY); ctx.scale(squashX, squashY); ctx.translate(-anchorX, -feetY);
@@ -3732,7 +3788,7 @@
     g.imageSmoothingEnabled = false;
     g.save();
     g.translate(px + 24, feetY); g.scale(sx, sy); g.translate(-(px + 24), -feetY);
-    if (currentSkin.hd) { g.imageSmoothingEnabled = true; g.drawImage(heroFrame(heroKey(pv.grounded, pv.vy, now < pv.landUntil, pv.walkPhase, PV_PHASES[pv.idx].id === 'sprint'), heroStage(now, pv.attackUntil, ATTACK_ANIM_MS), false), px + 24 - 64, feetY - 112, 128, 128); }
+    if (currentSkin.hd) { g.imageSmoothingEnabled = true; g.drawImage(hdFrameFor(currentSkin, heroKey(pv.grounded, pv.vy, now < pv.landUntil, pv.walkPhase, PV_PHASES[pv.idx].id === 'sprint'), heroStage(now, pv.attackUntil, ATTACK_ANIM_MS), false, false, false, now), px + 24 - 64, feetY - 112, 128, 128); }
     else g.drawImage(up2(src), 22, 10, 32, 44, px, feetY - 96, 90, 22 * (96 / 17));
     g.restore();
     if (now < pv.shieldUntil) drawShieldFx(g, currentSkin.id, px + 24, feetY - 60, 1, Math.min(1, (now - pv.shieldStart) / 500), now);
@@ -4071,6 +4127,8 @@
     if(!st || now>=st.shieldUntil) return;
     const phase=Math.min(1,(500-(st.shieldUntil-now))/500);
     const side=p.facing==='left'?-1:1;
+    const img=customDevFrame(skin?.id,'shield',p.facing,Math.floor(phase*8));
+    if(img&&img.complete&&img.naturalWidth){ctx.drawImage(img,p.x-cameraX+p.w/2-64,p.y+p.h-112,128,128);return;}
     drawShieldFx(ctx,skin?.id||'original',p.x-cameraX+p.w/2,p.y+p.h-60,side,phase,now);
   }
 
@@ -4093,7 +4151,9 @@
         ctx.save();ctx.imageSmoothingEnabled=true;
         if(fallK!==null&&fallK<1)applyFallTransform(ctx,px+p.w/2,hfy,p.facing,fallK);
         else if(riseK!==null&&riseK<1)applyRiseTransform(ctx,px+p.w/2,hfy,riseK,skin.id,nowD);
-        ctx.drawImage(heroFrame(hk,heroStage(animTime,st.attackUntil,ATTACK_ANIM_MS),p.facing==='left'),px+p.w/2-64,hfy-112,128,128);
+        const dashP = nowD < st.dashUntil;
+        const shieldPhaseD = nowD < st.shieldUntil ? (500 - (st.shieldUntil - nowD)) / 500 : -1;
+        ctx.drawImage(hdFrameFor(skin, hk, heroStage(animTime, st.attackUntil, ATTACK_ANIM_MS), p.facing === 'left', dashP, shieldPhaseD, nowD), px + p.w / 2 - 64, hfy - 112, 128, 128);
         ctx.restore();
       }else{
         const active=playerFrames[p.facing][attacking?1:0];
@@ -4102,7 +4162,7 @@
           const spriteW=90/32*sourceW,spriteH=96/34*sourceH;
           const spriteX=p.facing==='right'?px:px+p.w-spriteW;
           const pose=!p.grounded?(p.vy< -1.5?POSES.up:p.vy>1.5?POSES.fall:POSES.apex):(p.walkPhase>0?POSES.walk[Math.floor(p.walkPhase)%POSES.walk.length]:null);
-          const frame=(pose&&getPoseFrame(p.facing,attacking,pose))||active;
+          const frame = devSpriteFor(skin, p.facing, attacking, pose, p.sprinting, false, !p.grounded) || (pose && getPoseFrame(p.facing, attacking, pose)) || active;
           const feetY=y+(p.inMud?6:0)+p.h;
           ctx.save();ctx.imageSmoothingEnabled=false;
           if(fallK!==null&&fallK<1)applyFallTransform(ctx,px+p.w/2,feetY,p.facing,fallK);
@@ -4122,6 +4182,7 @@
       frames:{right:playerFrames.right,left:playerFrames.left}, health:playerHealth.current, inMud:player.inMud,onIce:player.onIce,inLava:player.inLava,slippery:player.slippery,
       attackAnimUntil,slashFxUntil,sparks:sparkFx,landUntil};
     try{
+      activeDuelState = st;
       // Temporarily bind the original renderer to this player's independent state.
       player.x=p.x;player.y=p.y;player.w=p.w;player.h=p.h;player.vx=p.vx;player.vy=p.vy;
       player.grounded=p.grounded;player.facing=p.facing;player.hv=p.hv;player.walkPhase=p.walkPhase;player.sprinting=p.sprinting;
@@ -4151,6 +4212,7 @@
       player.deathAt=old.player.deathAt;player.reviveAt=old.player.reviveAt;
       playerFrames.right=old.frames.right;playerFrames.left=old.frames.left;playerHealth.current=old.health;player.inMud=old.inMud;player.onIce=old.onIce;player.inLava=old.inLava;player.slippery=old.slippery;
       attackAnimUntil=old.attackAnimUntil;slashFxUntil=old.slashFxUntil;landUntil=old.landUntil;
+      activeDuelState=null;
     }
   }
   function drawDuel(){
@@ -4169,6 +4231,255 @@
     if(duelMode) drawDuel();
     else drawSingleScene();
   }
+
+  // ================= Developer settings (character art editor) =================
+  const DEV_PASSWORD = '0664929022';
+  const DEV_FRAMES_KEY = 'tileWorldDevFrames', DEV_SKINS_KEY = 'tileWorldDevSkins';
+  const DEV_POSES = [
+    { id: 'idle',    ar: 'السكون',              en: 'Idle',           count: 1 },
+    { id: 'walk',    ar: 'المشي',               en: 'Walk',           count: 8 },
+    { id: 'sprint',  ar: 'الجري (خاصية السرعة)', en: 'Sprint',         count: 8 },
+    { id: 'jump',    ar: 'القفز',               en: 'Jump',           count: 4 },
+    { id: 'attack',  ar: 'الضرب',               en: 'Attack',         count: 4 },
+    { id: 'shield',  ar: 'الدرع',               en: 'Shield',         count: 4 },
+    { id: 'jumpatk', ar: 'الضرب عند القفز',      en: 'Jump + Strike',  count: 4 },
+    { id: 'dash',    ar: 'الاندفاع',            en: 'Dash',           count: 8 }
+  ];
+  const JUMP_IDX = { up: 0, apex: 1, fall: 2, land: 3 };
+  let devFrames = {}, devSkins = { added: [], renames: {} }, devFrameImgs = {};
+  let devUnlocked = false, devPendingPick = null;
+  try { devFrames = JSON.parse(localStorage.getItem(DEV_FRAMES_KEY) || '{}') || {}; } catch (e) {}
+  try { devSkins = Object.assign({ added: [], renames: {} }, JSON.parse(localStorage.getItem(DEV_SKINS_KEY) || '{}') || {}); } catch (e) {}
+  function saveDevFrames() { try { localStorage.setItem(DEV_FRAMES_KEY, JSON.stringify(devFrames)); } catch (e) {} }
+  function saveDevSkins() { try { localStorage.setItem(DEV_SKINS_KEY, JSON.stringify(devSkins)); } catch (e) {} }
+  // Developer-added characters and renames are restored into SKINS before any menu renders.
+  devSkins.added.forEach(def => { if (def && def.id && !SKINS.some(s => s.id === def.id)) SKINS.push(def); });
+  Object.entries(devSkins.renames).forEach(([id, name]) => { const s = SKINS.find(x => x.id === id); if (s) s.name.ar = s.name.en = name; });
+  function invalidateDevImgs(skinId) {
+    for (const k in devFrameImgs) if (k.startsWith(skinId + '|')) delete devFrameImgs[k];
+    for (const k in poseFrames) delete poseFrames[k];
+  }
+  function getDevImg(skinId, pose, dir, i) {
+    const key = skinId + '|' + pose + '|' + dir + '|' + i;
+    if (devFrameImgs[key]) { const im = devFrameImgs[key]; return im.complete && im.naturalWidth ? im : null; }
+    const src = devFrames[skinId]?.[pose]?.[dir]?.[i];
+    if (!src) return null;
+    const im = new Image(); im.src = src; devFrameImgs[key] = im;
+    return im.complete && im.naturalWidth ? im : null;
+  }
+  function customDevFrame(skinId, pose, dir, idx) {
+    const list = devFrames[skinId]?.[pose]?.[dir];
+    if (!list || !list.length) return null;
+    const i = ((idx % list.length) + list.length) % list.length;
+    return getDevImg(skinId, pose, dir, i);
+  }
+  function hdPoseOf(hk, stage, dashing) {
+    if (dashing) return { pose: 'dash', idx: hk.startsWith('run') ? +hk.slice(3) : hk.startsWith('walk') ? +hk.slice(4) : 0 };
+    if (hk === 'idle') return stage >= 0 ? { pose: 'attack', idx: stage } : { pose: 'idle', idx: 0 };
+    if (hk.startsWith('walk')) return { pose: 'walk', idx: +hk.slice(4) };
+    if (hk.startsWith('run')) return { pose: 'sprint', idx: +hk.slice(3) };
+    if (stage >= 0) return { pose: 'jumpatk', idx: stage };
+    return { pose: 'jump', idx: JUMP_IDX[hk] ?? 0 };
+  }
+  // Resolves the frame to draw for an HD rig: a developer-uploaded frame when one exists, else the procedural art.
+  function hdFrameFor(skin, hk, stage, left, dashing, shieldPhase, now) {
+    const dir = left ? 'left' : 'right';
+    if (shieldPhase != null && shieldPhase >= 0) {
+      const sh = customDevFrame(skin?.id, 'shield', dir, Math.floor(shieldPhase * 8));
+      if (sh && sh.complete && sh.naturalWidth) return sh;
+    }
+    const r = hdPoseOf(hk, stage, dashing);
+    const img = customDevFrame(skin?.id, r.pose, dir, r.idx);
+    if (img && img.complete && img.naturalWidth) return img;
+    return heroFrame(hk, stage, left);
+  }
+  // Same idea for the classic 32x32 sprite pipeline.
+  function devSpriteFor(skin, facing, attacking, pose, sprinting, landing) {
+    if (!skin || skin.hd) return null;
+    const dir = facing === 'left' ? 'left' : 'right';
+    if (attacking) return pose ? customDevFrame(skin.id, 'jumpatk', dir, JUMP_IDX[pose.id] ?? 0) : customDevFrame(skin.id, 'attack', dir, 0);
+    if (pose) {
+      if (pose.id[0] === 'w') return customDevFrame(skin.id, sprinting ? 'sprint' : 'walk', dir, +pose.id.slice(1));
+      return customDevFrame(skin.id, 'jump', dir, JUMP_IDX[pose.id] ?? 0);
+    }
+    return landing ? customDevFrame(skin.id, 'jump', dir, 3) : customDevFrame(skin.id, 'idle', dir, 0);
+  }
+  function addDevCharacter(name) {
+    const skin = { id: 'dev_' + Date.now(), hd: true, rig: 'hero', name: { ar: name, en: name },
+      tag: { ar: 'شخصية المطور', en: 'Developer character' },
+      quips: { ar: ['شخصية من صنع المطور!'], en: ['A developer-made character!'] },
+      theme: JSON.parse(JSON.stringify(SKINS[0].theme)) };
+    SKINS.push(skin);
+    devSkins.added.push(skin);
+    saveDevSkins();
+    return skin;
+  }
+  function renameSkin(skin, name) {
+    skin.name.ar = name; skin.name.en = name;
+    const def = devSkins.added.find(s => s.id === skin.id);
+    if (def) def.name.ar = def.name.en = name;
+    else devSkins.renames[skin.id] = name;
+    saveDevSkins();
+    try { renderSkinGrid(); } catch (e) {}
+    try { refreshShowcase(false); } catch (e) {}
+  }
+  function devMenuOpen() { return !$('devMenu').classList.contains('hidden'); }
+  function showDevSection(sec) {
+    $('devLogin').classList.toggle('hidden', sec !== 'login');
+    $('devBrowser').classList.toggle('hidden', sec !== 'browser');
+    $('devDetail').classList.toggle('hidden', sec !== 'detail');
+  }
+  function openDevMenu() {
+    paused = true;
+    $('devPass').value = ''; $('devError').classList.add('hidden');
+    if (devUnlocked) { renderDevGrid(); showDevSection('browser'); }
+    else showDevSection('login');
+    $('devMenu').classList.remove('hidden');
+  }
+  function closeDevMenu() { $('devMenu').classList.add('hidden'); devPendingPick = null; }
+  function tryDevLogin() {
+    if ($('devPass').value === DEV_PASSWORD) { devUnlocked = true; $('devError').classList.add('hidden'); renderDevGrid(); showDevSection('browser'); }
+    else $('devError').classList.remove('hidden');
+  }
+  $('devButton').addEventListener('click', e => { openDevMenu(); e.currentTarget.blur(); });
+  $('devClose').addEventListener('click', closeDevMenu);
+  $('devLoginBtn').addEventListener('click', tryDevLogin);
+  window.addEventListener('keydown', e => {
+    if (!devMenuOpen()) return;
+    if (e.code === 'Enter') {
+      if (document.activeElement === $('devPass')) { tryDevLogin(); e.stopImmediatePropagation(); }
+      else e.stopImmediatePropagation();
+    } else if (e.code === 'Escape') e.stopImmediatePropagation();
+    else e.stopImmediatePropagation();
+  }, true);
+  function renderDevGrid() {
+    const host = $('devGrid'); host.innerHTML = '';
+    SKINS.forEach(skin => {
+      const card = document.createElement('div'); card.className = 'dev-skin-card';
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+      const nm = document.createElement('b'); nm.textContent = skin.name[language] || skin.name.ar;
+      card.append(cv, nm);
+      card.addEventListener('click', () => renderDevDetail(skin));
+      host.appendChild(card);
+      try { drawIdleSprite(cv, skin, 2.4, 64, 64); } catch (err) {}
+    });
+    const add = document.createElement('div'); add.className = 'dev-add-card'; add.textContent = '+'; add.title = 'إضافة شخصية جديدة';
+    add.addEventListener('click', () => {
+      const name = window.prompt('اسم الشخصية الجديدة:');
+      if (!name || !name.trim()) return;
+      const skin = addDevCharacter(name.trim());
+      renderDevGrid(); renderDevDetail(skin);
+    });
+    host.appendChild(add);
+  }
+  function hdThumbKey(poseId, idx) {
+    switch (poseId) {
+      case 'walk': return 'walk' + (idx % 8);
+      case 'sprint': case 'dash': return 'run' + (idx % 8);
+      case 'jump': return ['up', 'apex', 'fall', 'land'][idx % 4];
+      case 'attack': return 'idle';
+      case 'jumpatk': return 'up';
+      default: return 'idle';
+    }
+  }
+  function devFallbackSprite(skin, poseId, dir, idx) {
+    const fs = frameSet(skin);
+    if (poseId === 'attack') return fs[dir][1];
+    if (poseId === 'jump') return getPoseFrame(dir, false, [POSES.up, POSES.apex, POSES.fall, POSES.land][idx % 4]);
+    if (poseId === 'walk' || poseId === 'sprint' || poseId === 'dash') return getPoseFrame(dir, false, POSES.walk[idx % POSES.walk.length]);
+    return fs[dir][0];
+  }
+  function drawDevThumb(cv, skin, poseId, dir, idx, useCustom) {
+    const g = cv.getContext('2d'); g.clearRect(0, 0, 64, 64); g.imageSmoothingEnabled = false;
+    const img = useCustom ? customDevFrame(skin.id, poseId, dir, idx) : null;
+    if (img && img.complete && img.naturalWidth) { g.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, 0, 0, 64, 64); return; }
+    if (skin.hd) {
+      const stage = (poseId === 'attack' || poseId === 'jumpatk') ? idx % 4 : -1;
+      const src = heroFrame(hdThumbKey(poseId, idx), stage, dir === 'left', skin.rig || 'hero');
+      if (src) g.drawImage(src, 0, 0, src.width, src.height, 0, 0, 64, 64);
+    } else {
+      const src = devFallbackSprite(skin, poseId, dir, idx);
+      if (src && src.complete && src.naturalWidth) g.drawImage(up2(src), 0, 0, 32, 32, 0, 0, 64, 64);
+    }
+  }
+  function renderDevDetail(skin) {
+    const host = $('devDetail'); host.innerHTML = '';
+    showDevSection('detail');
+    const head = document.createElement('div'); head.className = 'dev-pose-head';
+    const back = document.createElement('button'); back.className = 'dev-back'; back.textContent = '← رجوع للشخصيات';
+    back.addEventListener('click', () => { renderDevGrid(); showDevSection('browser'); });
+    head.appendChild(back);
+    host.appendChild(head);
+    const nameRow = document.createElement('div'); nameRow.className = 'dev-name-row';
+    const lbl = document.createElement('span'); lbl.textContent = 'اسم الشخصية:'; lbl.style.cssText = 'font-size:12px;color:#aabbd0;white-space:nowrap';
+    const inp = document.createElement('input'); inp.className = 'dev-input'; inp.value = skin.name.ar; inp.style.margin = '0';
+    const save = document.createElement('button'); save.className = 'dev-reset'; save.textContent = 'حفظ الاسم';
+    save.addEventListener('click', () => { const v = inp.value.trim(); if (!v) return; renameSkin(skin, v); inp.value = skin.name.ar; });
+    nameRow.append(lbl, inp, save);
+    host.appendChild(nameRow);
+    const hint = document.createElement('p'); hint.className = 'dev-note';
+    hint.textContent = 'اضغط على أي فريم لاستبداله بصورة من جهازك، أو + لإضافة فريم جديد. الفريمات المخصصة بإطار ذهبي، و✕ يحذفها.';
+    host.appendChild(hint);
+    const store = devFrames[skin.id] || {};
+    DEV_POSES.forEach(pose => {
+      const sec = document.createElement('div'); sec.className = 'dev-pose';
+      const ph = document.createElement('div'); ph.className = 'dev-pose-head';
+      const t = document.createElement('b'); t.textContent = pose.ar;
+      const reset = document.createElement('button'); reset.className = 'dev-reset'; reset.textContent = '↺ استعادة الأصلية';
+      reset.addEventListener('click', () => {
+        if (devFrames[skin.id]?.[pose.id]) { delete devFrames[skin.id][pose.id]; saveDevFrames(); invalidateDevImgs(skin.id); renderDevDetail(skin); }
+      });
+      ph.append(t, reset); sec.appendChild(ph);
+      ['right', 'left'].forEach(dir => {
+        const dlab = document.createElement('div'); dlab.className = 'dev-dir';
+        dlab.textContent = dir === 'right' ? 'الاتجاه: يمين ▶' : '◀ الاتجاه: يسار';
+        sec.appendChild(dlab);
+        const row = document.createElement('div'); row.className = 'dev-frames';
+        const customLen = store[pose.id]?.[dir]?.length || 0;
+        const count = Math.max(pose.count, customLen);
+        for (let i = 0; i < count; i++) {
+          const isCustom = i < customLen;
+          const fr = document.createElement('div'); fr.className = 'dev-frame' + (isCustom ? ' custom' : '');
+          const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+          const lab = document.createElement('small'); lab.textContent = 'فريم ' + (i + 1) + (isCustom ? ' (مخصص)' : '');
+          fr.append(cv, lab);
+          if (isCustom) {
+            const x = document.createElement('button'); x.className = 'dev-frame-x'; x.textContent = '✕'; x.title = 'حذف هذا الفريم المخصص';
+            x.addEventListener('click', ev => { ev.stopPropagation(); devFrames[skin.id][pose.id][dir].splice(i, 1); saveDevFrames(); invalidateDevImgs(skin.id); renderDevDetail(skin); });
+            fr.appendChild(x);
+          }
+          fr.addEventListener('click', () => { devPendingPick = { skinId: skin.id, pose: pose.id, dir, idx: i }; $('devFile').click(); });
+          row.appendChild(fr);
+          try { drawDevThumb(cv, skin, pose.id, dir, i, isCustom); } catch (err) {}
+        }
+        const addF = document.createElement('button'); addF.className = 'dev-frame-add'; addF.textContent = '+'; addF.title = 'إضافة فريم جديد لهذا الوضع';
+        addF.addEventListener('click', () => { devPendingPick = { skinId: skin.id, pose: pose.id, dir, idx: null }; $('devFile').click(); });
+        row.appendChild(addF);
+        sec.appendChild(row);
+      });
+      host.appendChild(sec);
+    });
+  }
+  $('devFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f || !devPendingPick) return;
+    const pick = devPendingPick; devPendingPick = null;
+    const reader = new FileReader();
+    reader.onload = () => {
+      devFrames[pick.skinId] = devFrames[pick.skinId] || {};
+      devFrames[pick.skinId][pick.pose] = devFrames[pick.skinId][pick.pose] || {};
+      devFrames[pick.skinId][pick.pose][pick.dir] = devFrames[pick.skinId][pick.pose][pick.dir] || [];
+      const list = devFrames[pick.skinId][pick.pose][pick.dir];
+      if (pick.idx == null || pick.idx >= list.length) list.push(reader.result);
+      else list[pick.idx] = reader.result;
+      saveDevFrames();
+      invalidateDevImgs(pick.skinId);
+      const skin = SKINS.find(s => s.id === pick.skinId);
+      if (skin) renderDevDetail(skin);
+    };
+    reader.readAsDataURL(f);
+  });
 
   loadSettings();
   loadUi();
